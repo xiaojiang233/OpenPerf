@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "OpenPerf.Daemon",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-all",
+      "program": "${workspaceFolder}/src/OpenPerf.Daemon/bin/Debug/net10.0/OpenPerf.Daemon.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      "name": "OpenPerf.UI",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-all",
+      "program": "${workspaceFolder}/src/OpenPerf.UI/bin/Debug/net10.0/OpenPerf.UI.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Daemon + UI",
+      "configurations": [
+        "OpenPerf.Daemon",
+        "OpenPerf.UI"
+      ],
+      "stopAll": true
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+<u:UrsaWindow xmlns="https://github.com/avaloniaui"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:u="https://irihi.tech/ursa"
+              xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+              xmlns:vm="using:OpenPerf.UI.ViewModels"
+              xmlns:views="using:OpenPerf.UI.Views"
+              xmlns:controls="using:OpenPerf.UI.Controls"
+              x:Class="OpenPerf.UI.Views.MainWindow"
+              x:DataType="vm:MainWindowViewModel"
+              Title="{Binding Loc[ui.app.title]}"
+              Icon="/Assets/OpenPerf.ico"
+              Width="1260"
+              Height="820"
+              MinWidth="960"
+              MinHeight="640"
+              Background="{StaticResource OpenPerfCanvasBrush}"
+              IsFullScreenButtonVisible="False">
+
+  <Grid ColumnDefinitions="Auto, *">
+    <!-- Left Navigation Sidebar (Strictly 4 Clean Pages) -->
+    <Border Grid.Column="0"
+            Background="{StaticResource OpenPerfSidebarBrush}"
+            BorderBrush="{StaticResource OpenPerfBorderBrush}"
+            BorderThickness="0,0,1,0"
+            ClipToBounds="True">
+      <u:NavMenu x:Name="SideNavMenu"
+                 ExpandWidth="220"
+                 CollapseWidth="64"
+                 Padding="0"
+                 ClipToBounds="True"
+                 IsHorizontalCollapsed="{Binding IsSidebarCollapsed, Mode=TwoWay}"
+                 SelectionChanged="OnNavSelectionChanged">
+
+        <u:NavMenu.Transitions>
+          <Transitions>
+            <DoubleTransition Property="Width" Duration="0:0:0.24" Easing="CubicEaseOut" />
+          </Transitions>
+        </u:NavMenu.Transitions>
+
+        <u:NavMenu.Styles>
+          <Style Selector="u|NavMenu StackPanel.CollapsibleLabel, u|NavMenu TextBlock.CollapsibleLabel">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="Transitions">
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+              </Transitions>
+            </Setter>
+          </Style>
+          <Style Selector="u|NavMenu:horizontal-collapsed StackPanel.CollapsibleLabel, u|NavMenu:horizontal-collapsed TextBlock.CollapsibleLabel">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+          </Style>
+
+          <Style Selector="u|NavMenu lucide|LucideIcon.CollapseChevron">
+            <Setter Property="RenderTransform" Value="rotate(0deg)" />
+            <Setter Property="Transitions">
+              <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+              </Transitions>
+            </Setter>
+          </Style>
+          <Style Selector="u|NavMenu:horizontal-collapsed lucide|LucideIcon.CollapseChevron">
+            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+          </Style>
+
+          <Style Selector="u|NavMenuItem">
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="Margin" Value="10,4" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource OpenPerfTextSecondaryBrush}" />
+          </Style>
+          <Style Selector="u|NavMenuItem /template/ Border#PART_Border">
+            <Setter Property="MinHeight" Value="42" />
+          </Style>
+          <Style Selector="u|NavMenuItem /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="Transitions">
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+              </Transitions>
+            </Setter>
+          </Style>
+          <Style Selector="u|NavMenuItem:horizontal-collapsed /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Opacity" Value="0" />
+          </Style>
+          <Style Selector="u|NavMenuItem:empty /template/ ItemsPresenter#PART_ItemsPresenter">
+            <Setter Property="Margin" Value="0" />
+          </Style>
+          <Style Selector="u|NavMenuItem lucide|LucideIcon.NavIcon">
+            <Setter Property="Margin" Value="4,0,4,0" />
+            <Setter Property="Foreground" Value="{StaticResource OpenPerfTextSecondaryBrush}" />
+            <Setter Property="RenderTransform" Value="scale(1) translateX(0px)" />
+            <Setter Property="Transitions">
+              <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+              </Transitions>
+            </Setter>
+          </Style>
+          <Style Selector="u|NavMenu:horizontal-collapsed u|NavMenuItem lucide|LucideIcon.NavIcon">
+            <Setter Property="Margin" Value="6,0,6,0" />
+          </Style>
+          <Style Selector="u|NavMenuItem:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{StaticResource OpenPerfNavHoverBgBrush}" />
+          </Style>
+          <Style Selector="u|NavMenuItem:pointerover lucide|LucideIcon.NavIcon">
+            <Setter Property="Foreground" Value="{StaticResource OpenPerfTextPrimaryBrush}" />
+            <Setter Property="RenderTransform" Value="scale(1.06) translateX(2px)" />
+          </Style>
+          <Style Selector="u|NavMenuItem:selected">
+            <Setter Property="Foreground" Value="{StaticResource OpenPerfTextPrimaryBrush}" />
+            <Setter Property="Background" Value="{StaticResource OpenPerfNavSelectedBgBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource OpenPerfNavSelectedBorderBrush}" />
+          </Style>
+          <Style Selector="u|NavMenuItem:selected /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{StaticResource OpenPerfNavSelectedBgBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource OpenPerfNavSelectedBorderBrush}" />
+          </Style>
+          <Style Selector="u|NavMenuItem:selected:focus /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{StaticResource OpenPerfNavSelectedBgBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource OpenPerfNavSelectedBorderBrush}" />
+          </Style>
+          <Style Selector="u|NavMenuItem:selected lucide|LucideIcon.NavIcon">
+            <Setter Property="Foreground" Value="{StaticResource OpenPerfAccentBrush}" />
+            <Setter Property="RenderTransform" Value="scale(1.1) translateX(0px)" />
+          </Style>
+
+          <Style Selector="Border.BrandLogo">
+            <Setter Property="RenderTransform" Value="scale(1)" />
+            <Setter Property="Transitions">
+              <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                <BrushTransition Property="Background" Duration="0:0:0.18" />
+              </Transitions>
+            </Setter>
+          </Style>
+          <Style Selector="Border.BrandLogo:pointerover">
+            <Setter Property="RenderTransform" Value="scale(1.08)" />
+            <Setter Property="Background" Value="{StaticResource OpenPerfNavSelectedBgBrush}" />
+          </Style>
+        </u:NavMenu.Styles>
+
+        <u:NavMenu.Header>
+          <Grid ColumnDefinitions="*, Auto" Margin="10,16,10,16">
+            <StackPanel Grid.Column="0"
+                        Classes="CollapsibleLabel"
+                        Margin="4,0,0,0"
+                        Spacing="2"
+                        VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                <Border Classes="BrandLogo"
+                        Width="26" Height="26" CornerRadius="7"
+                        Background="{StaticResource OpenPerfAccentBgBrush}"
+                        BorderBrush="{StaticResource OpenPerfAccentBrush}"
+                        BorderThickness="1">
+                  <lucide:LucideIcon Kind="Zap"
+                                     Size="14"
+                                     StrokeWidth="2"
+                                     Foreground="{StaticResource OpenPerfAccentBrush}" />
+                </Border>
+                <TextBlock Text="{Binding Loc[ui.app.title]}"
+                           FontSize="16"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Text="{Binding Loc[ui.app.subtitle]}"
+                         FontSize="11"
+                         Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                         TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+
+            <Button Grid.Column="1"
+                    Command="{Binding ToggleSidebarCommand}"
+                    Theme="{DynamicResource BorderlessButton}"
+                    Width="36"
+                    Height="36"
+                    Margin="4,0,4,0"
+                    Padding="0"
+                    CornerRadius="8"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    VerticalAlignment="Center"
+                    ToolTip.Tip="{Binding Loc[ui.nav.collapse]}">
+              <lucide:LucideIcon Classes="CollapseChevron"
+                                 Kind="ChevronLeft"
+                                 Size="16"
+                                 StrokeWidth="1.8"
+                                 Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+            </Button>
+          </Grid>
+        </u:NavMenu.Header>
+
+        <u:NavMenuItem x:Name="NavHardwareItem"
+                       Header="{Binding Loc[ui.nav.hardware]}"
+                       Tag="hardware">
+          <u:NavMenuItem.Icon>
+            <lucide:LucideIcon Classes="NavIcon" Kind="Cpu" Size="17" StrokeWidth="1.8" />
+          </u:NavMenuItem.Icon>
+        </u:NavMenuItem>
+
+        <u:NavMenuItem x:Name="NavMonitoringItem"
+                       Header="{Binding Loc[ui.nav.monitoring]}"
+                       Tag="monitoring">
+          <u:NavMenuItem.Icon>
+            <lucide:LucideIcon Classes="NavIcon" Kind="Gamepad2" Size="17" StrokeWidth="1.8" />
+          </u:NavMenuItem.Icon>
+        </u:NavMenuItem>
+
+        <u:NavMenuItem x:Name="NavReportsItem"
+                       Header="{Binding Loc[ui.nav.reports]}"
+                       Tag="reports">
+          <u:NavMenuItem.Icon>
+            <lucide:LucideIcon Classes="NavIcon" Kind="ChartColumnIncreasing" Size="17" StrokeWidth="1.8" />
+          </u:NavMenuItem.Icon>
+        </u:NavMenuItem>
+
+        <u:NavMenuItem x:Name="NavSettingsItem"
+                       Header="{Binding Loc[ui.nav.settings]}"
+                       Tag="settings">
+          <u:NavMenuItem.Icon>
+            <lucide:LucideIcon Classes="NavIcon" Kind="Settings" Size="17" StrokeWidth="1.8" />
+          </u:NavMenuItem.Icon>
+        </u:NavMenuItem>
+      </u:NavMenu>
+    </Border>
+
+    <!-- Right Workspace: Optional Game Report Toast + Active Page Host -->
+    <Grid Grid.Column="1" RowDefinitions="Auto, *" Background="{StaticResource OpenPerfCanvasBrush}" Margin="0,12,0,0">
+      <Border Grid.Row="0"
+              Classes="CardReveal"
+              IsVisible="{Binding ReadyReportId, Converter={x:Static ObjectConverters.IsNotNull}}"
+              Margin="28,8,28,0"
+              Padding="14,10"
+              CornerRadius="9"
+              Background="{StaticResource OpenPerfSuccessBgBrush}"
+              BorderBrush="{StaticResource OpenPerfSuccessBrush}"
+              BorderThickness="1">
+        <Grid ColumnDefinitions="Auto, *, Auto, Auto">
+          <lucide:LucideIcon Grid.Column="0"
+                             Kind="ChartColumnIncreasing"
+                             Size="16"
+                             StrokeWidth="1.8"
+                             Foreground="{StaticResource OpenPerfSuccessBrush}"
+                             Margin="0,0,10,0"
+                             VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1"
+                     Text="{Binding ReadyReportTitle}"
+                     FontSize="13"
+                     FontWeight="Medium"
+                     Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                     VerticalAlignment="Center" />
+          <Button Grid.Column="2"
+                  Command="{Binding OpenReadyReportCommand}"
+                  Content="{Binding Loc[ui.action.view_report]}"
+                  Classes="Primary"
+                  Padding="12,5"
+                  Margin="8,0" />
+          <Button Grid.Column="3"
+                  Command="{Binding DismissReadyReportCommand}"
+                  Content="{Binding Loc[ui.action.dismiss]}"
+                  Theme="{DynamicResource BorderlessButton}"
+                  Padding="10,5" />
+        </Grid>
+      </Border>
+
+      <TransitioningContentControl Grid.Row="1" Content="{Binding CurrentPage}">
+        <TransitioningContentControl.PageTransition>
+          <controls:SubtleFadeSlideTransition Duration="0:0:0.22" SlideOffset="12" />
+        </TransitioningContentControl.PageTransition>
+        <TransitioningContentControl.DataTemplates>
+          <DataTemplate x:DataType="vm:HardwareOverviewViewModel">
+            <views:HardwareOverviewView />
+          </DataTemplate>
+          <DataTemplate x:DataType="vm:GameMonitoringViewModel">
+            <views:GameMonitoringView />
+          </DataTemplate>
+          <DataTemplate x:DataType="vm:ReportsViewModel">
+            <views:ReportsView />
+          </DataTemplate>
+          <DataTemplate x:DataType="vm:SettingsViewModel">
+            <views:SettingsView />
+          </DataTemplate>
+        </TransitioningContentControl.DataTemplates>
+      </TransitioningContentControl>
+    </Grid>
+  </Grid>
+</u:UrsaWindow>

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <OutputType>WinExe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <WindowsDesktopPublish Condition="$(RuntimeIdentifier.StartsWith('win-'))">true</WindowsDesktopPublish>
+    <DefineConstants Condition="'$(WindowsDesktopPublish)' == 'true'">$(DefineConstants);OPENPERF_WIN32_UI</DefineConstants>
+    <ApplicationManifest Condition="$([MSBuild]::IsOSPlatform('Windows'))">app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="$([MSBuild]::IsOSPlatform('Windows'))">Assets\OpenPerf.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\OpenPerf.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD_PARTY_LICENSES.md" Link="THIRD_PARTY_LICENSES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OpenPerf.Core/OpenPerf.Core.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.3" Condition="'$(WindowsDesktopPublish)' != 'true'" />
+    <PackageReference Include="Avalonia.Win32" Version="12.1.3" Condition="'$(WindowsDesktopPublish)' == 'true'" />
+    <PackageReference Include="Avalonia.Skia" Version="12.1.3" Condition="'$(WindowsDesktopPublish)' == 'true'" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.1.3" Condition="'$(WindowsDesktopPublish)' == 'true'" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.3" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Irihi.Ursa" Version="2.3.2" />
+    <PackageReference Include="Irihi.Ursa.Themes.Semi" Version="2.3.2" />
+    <PackageReference Include="Lucide.Avalonia" Version="0.2.34" />
+    <PackageReference Include="ScottPlot.Avalonia" Version="5.1.59" />
+    <PackageReference Include="Semi.Avalonia" Version="12.1.0.2" />
+  </ItemGroup>
+</Project>

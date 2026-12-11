@@ -1,0 +1,576 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+             xmlns:u="https://irihi.tech/ursa"
+             xmlns:vm="using:OpenPerf.UI.ViewModels"
+             xmlns:models="using:OpenPerf.UI.Models"
+             xmlns:conv="using:OpenPerf.UI.Converters"
+             x:Class="OpenPerf.UI.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,22,28,36" Spacing="16" MaxWidth="940">
+      <!-- Page Header -->
+      <Grid ColumnDefinitions="*, Auto">
+        <StackPanel Grid.Column="0" Spacing="4">
+          <TextBlock Text="{Binding Loc[ui.settings.title]}"
+                     FontSize="22"
+                     FontWeight="Bold"
+                     Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+          <TextBlock Text="{Binding Loc[ui.settings.subtitle]}"
+                     FontSize="13"
+                     Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+        </StackPanel>
+
+        <Button Grid.Column="1"
+                Command="{Binding RestoreDefaultsCommand}"
+                Content="{Binding Loc[ui.action.restore_defaults]}"
+                VerticalAlignment="Center" />
+      </Grid>
+
+      <!-- Validation / Status Feedback Banner -->
+      <Border Classes="CardReveal"
+              IsVisible="{Binding StatusMessage, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+              Background="{Binding IsStatusError, Converter={x:Static conv:UiConverters.StatusSeverityBackground}}"
+              BorderBrush="{Binding IsStatusError, Converter={x:Static conv:UiConverters.StatusSeverityBorder}}"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="14,10">
+        <TextBlock Text="{Binding StatusMessage}"
+                   FontSize="13"
+                   Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                   TextWrapping="Wrap" />
+      </Border>
+
+      <!-- 1. General Settings -->
+      <Border Classes="SurfaceCard CardReveal">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource OpenPerfAccentBgBrush}">
+              <lucide:LucideIcon Kind="SlidersHorizontal" Size="16" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfAccentBrush}" />
+            </Border>
+            <TextBlock Text="{Binding Loc[ui.settings.section_general]}"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+
+          <!-- Language -->
+          <Grid ColumnDefinitions="*, 260">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding Loc[ui.settings.locale]}"
+                       FontSize="13"
+                       Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                       VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding LocaleOptions}"
+                      SelectedItem="{Binding SelectedLocaleOption, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:LocaleOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+
+          <!-- Autostart (Windows) -->
+          <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding IsWindowsPlatform}">
+            <StackPanel Grid.Column="0" Spacing="2">
+              <TextBlock Text="{Binding Loc[ui.settings.autostart]}"
+                         FontSize="13"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+              <TextBlock Text="{Binding Loc[ui.settings.autostart_desc]}"
+                         FontSize="12"
+                         Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1"
+                          IsChecked="{Binding IsAutostartEnabled, Mode=TwoWay}"
+                          IsEnabled="{Binding !IsUpdatingAutostart}"
+                          VerticalAlignment="Center" />
+          </Grid>
+
+          <!-- Global Hotkeys -->
+          <Grid ColumnDefinitions="*, Auto">
+            <StackPanel Grid.Column="0" Spacing="2">
+              <TextBlock Text="{Binding Loc[ui.settings.enable_hotkeys]}"
+                         FontSize="13"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+              <TextBlock Text="{Binding Loc[ui.settings.hotkeys_desc]}"
+                         FontSize="12"
+                         Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1"
+                          IsChecked="{Binding EnableHotkeys, Mode=TwoWay}"
+                          VerticalAlignment="Center" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- 2. Hardware Driver (PawnIO Status, Install & Enable Switch) -->
+      <Border Classes="SurfaceCard CardReveal" IsVisible="{Binding PawnIo.IsSupportedPlatform}">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*, Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource OpenPerfWarningBgBrush}">
+                <lucide:LucideIcon Kind="ShieldCheck" Size="16" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfWarningBrush}" />
+              </Border>
+              <TextBlock Text="{Binding Loc[ui.settings.section_driver]}"
+                         FontSize="15"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    Background="{StaticResource OpenPerfCardElevatedBrush}"
+                    BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="10,4">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Ellipse Classes="LivePulse"
+                         Width="8" Height="8"
+                         Fill="{Binding PawnIo.Status, Converter={x:Static conv:UiConverters.PawnIoStatusBrush}}"
+                         VerticalAlignment="Center" />
+                <TextBlock Text="{Binding PawnIo.StatusDisplayText}"
+                           FontSize="12"
+                           Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- Install button when NotInstalled -->
+          <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding !PawnIo.IsInstalled}">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding Loc[ui.pawnio.banner_text]}"
+                       FontSize="12"
+                       Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0" />
+            <Button Grid.Column="1"
+                    Command="{Binding PawnIo.InstallDriverCommand}"
+                    IsEnabled="{Binding PawnIo.CanInstallDriver}"
+                    Classes="Primary"
+                    Content="{Binding Loc[ui.pawnio.install_btn]}" />
+          </Grid>
+
+          <!-- Progress bar while downloading/installing -->
+          <StackPanel Spacing="6" IsVisible="{Binding PawnIo.IsInstalling}">
+            <TextBlock Text="{Binding PawnIo.InstallStageText}"
+                       FontSize="12"
+                       Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+            <ProgressBar Classes="SmoothMetric"
+                         Minimum="0"
+                         Maximum="100"
+                         Value="{Binding PawnIo.InstallProgressPercent}"
+                         Height="6"
+                         Foreground="{StaticResource OpenPerfAccentBrush}"
+                         Background="{StaticResource OpenPerfCardElevatedBrush}" />
+          </StackPanel>
+
+          <Border Classes="CardReveal"
+                  IsVisible="{Binding PawnIo.FeedbackMessage, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+                  Background="{Binding PawnIo.IsFeedbackError, Converter={x:Static conv:UiConverters.StatusSeverityBackground}}"
+                  BorderBrush="{Binding PawnIo.IsFeedbackError, Converter={x:Static conv:UiConverters.StatusSeverityBorder}}"
+                  BorderThickness="1"
+                  CornerRadius="8"
+                  Padding="12,8">
+            <TextBlock Text="{Binding PawnIo.FeedbackMessage}"
+                       FontSize="12"
+                       Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                       TextWrapping="Wrap" />
+          </Border>
+
+          <!-- Kernel sensor switch + plain anti-cheat note -->
+          <Grid ColumnDefinitions="*, Auto">
+            <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,16,0">
+              <TextBlock Text="{Binding Loc[ui.pawnio.toggle]}"
+                         FontSize="13"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+              <TextBlock Text="{Binding Loc[ui.pawnio.anticheat_note]}"
+                         FontSize="12"
+                         Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1"
+                          IsChecked="{Binding EnablePawnIoSensors, Mode=TwoWay}"
+                          VerticalAlignment="Center" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- 3. Electricity & Carbon Estimation -->
+      <Border Classes="SurfaceCard CardReveal">
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource OpenPerfSuccessBgBrush}">
+              <lucide:LucideIcon Kind="Zap" Size="16" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfSuccessBrush}" />
+            </Border>
+            <TextBlock Text="{Binding Loc[ui.settings.section_billing]}"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*, 18, *">
+            <StackPanel Grid.Column="0" Spacing="6">
+              <TextBlock Text="{Binding Loc[ui.settings.electricity_price]}"
+                         FontSize="12"
+                         Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+              <u:NumericDoubleUpDown Value="{Binding ElectricityPricePerKwh, Mode=TwoWay}"
+                                     Minimum="0" Maximum="1000" Step="0.05"
+                                     LostFocus="OnNumericSettingLostFocus" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Spacing="6">
+              <TextBlock Text="{Binding Loc[ui.settings.carbon_intensity]}"
+                         FontSize="12"
+                         Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+              <u:NumericDoubleUpDown Value="{Binding CarbonIntensityKgPerKwh, Mode=TwoWay}"
+                                     Minimum="0" Maximum="10" Step="0.01"
+                                     LostFocus="OnNumericSettingLostFocus" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- 4. Advanced Options (Default-Collapsed Expander) -->
+      <Border Classes="SurfaceCard CardReveal" Padding="14,12">
+        <Expander IsExpanded="False" HorizontalAlignment="Stretch">
+          <Expander.Header>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource OpenPerfCardElevatedBrush}">
+                <lucide:LucideIcon Kind="Settings2" Size="16" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+              </Border>
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Loc[ui.settings.section_advanced]}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                <TextBlock Text="{Binding Loc[ui.settings.advanced_hint]}"
+                           FontSize="12"
+                           Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+              </StackPanel>
+            </StackPanel>
+          </Expander.Header>
+
+          <StackPanel Margin="0,14,0,4" Spacing="14">
+            <Grid ColumnDefinitions="*, 220">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.sensor_interval]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <u:NumericIntUpDown Grid.Column="1" Value="{Binding SensorIntervalMs, Mode=TwoWay}" Minimum="1000" Maximum="60000" Step="250" LostFocus="OnNumericSettingLostFocus" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*, 220">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.frame_poll_interval]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <u:NumericIntUpDown Grid.Column="1" Value="{Binding FramePollIntervalMs, Mode=TwoWay}" Minimum="1" Maximum="100" Step="1" LostFocus="OnNumericSettingLostFocus" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*, 220">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.overlay_interval_ms]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <u:NumericIntUpDown Grid.Column="1" Value="{Binding OverlayRefreshIntervalMs, Mode=TwoWay}" Minimum="250" Maximum="10000" Step="250" LostFocus="OnNumericSettingLostFocus" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*, Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.overlay_games_only]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding OverlayGameWindowsOnly, Mode=TwoWay}" />
+            </Grid>
+
+            <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="*, Auto">
+                <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.gpu_power]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding EnableGpuPowerPolling, Mode=TwoWay}" />
+              </Grid>
+              <TextBlock Text="{Binding Loc[ui.settings.gpu_power_warning]}"
+                         IsVisible="{Binding EnableGpuPowerPolling}"
+                         FontSize="12"
+                         Foreground="{StaticResource OpenPerfWarningBrush}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*, 220">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.system_overhead]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <u:NumericDoubleUpDown Grid.Column="1" Value="{Binding SystemBaseOverheadWatts, Mode=TwoWay}" Minimum="0" Maximum="500" Step="5" LostFocus="OnNumericSettingLostFocus" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*, 220">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.psu_efficiency]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <u:NumericDoubleUpDown Grid.Column="1" Value="{Binding PsuEfficiency, Mode=TwoWay}" Minimum="0.05" Maximum="1.0" Step="0.02" LostFocus="OnNumericSettingLostFocus" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*, 220">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.pump_channel]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="1" ItemsSource="{Binding PumpChannelOptions}" SelectedItem="{Binding SelectedPumpChannelOption, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="models:PumpChannelOption">
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+
+            <Grid ColumnDefinitions="*, 220">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.auto_start_delay]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <u:NumericIntUpDown Grid.Column="1" Value="{Binding AutoStartDelaySeconds, Mode=TwoWay}" Minimum="1" Maximum="120" Step="1" LostFocus="OnNumericSettingLostFocus" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*, 220">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.auto_stop_grace]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <u:NumericIntUpDown Grid.Column="1" Value="{Binding AutoStopGraceSeconds, Mode=TwoWay}" Minimum="1" Maximum="300" Step="5" LostFocus="OnNumericSettingLostFocus" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*, 220">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.recording_formats]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="1" ItemsSource="{Binding RecordingFormatOptions}" SelectedItem="{Binding SelectedRecordingFormatOption, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="models:RecordingFormatOption">
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+
+            <Grid ColumnDefinitions="200, *, Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[ui.settings.recording_directory]}" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1"
+                       Text="{Binding RecordingDirectory, Mode=TwoWay}"
+                       PlaceholderText="{Binding Loc[ui.settings.recording_directory_placeholder]}"
+                       LostFocus="OnNumericSettingLostFocus"
+                       Margin="0,0,8,0" />
+              <Button Grid.Column="2" Click="OnBrowseFolderClick" Content="{Binding Loc[ui.action.browse]}" />
+            </Grid>
+          </StackPanel>
+        </Expander>
+      </Border>
+
+      <!-- 5. About OpenPerf & Open-Source Licenses -->
+      <Border Classes="SurfaceCard CardReveal">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource OpenPerfCyanBgBrush}">
+              <lucide:LucideIcon Kind="Info" Size="16" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfCyanBrush}" />
+            </Border>
+            <TextBlock Text="{Binding Loc[ui.settings.section_about]}"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+
+          <!-- Identity Header with Original Lightning App Icon -->
+          <Border Background="{StaticResource OpenPerfCardElevatedBrush}"
+                  BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                  BorderThickness="1"
+                  CornerRadius="9"
+                  ClipToBounds="True">
+            <StackPanel>
+              <Border Height="2" Background="{StaticResource OpenPerfHeroGlowStripeBrush}" />
+              <Grid ColumnDefinitions="Auto, *, Auto" Margin="14,12">
+              <Image Grid.Column="0"
+                     Source="avares://OpenPerf.UI/Assets/OpenPerf.ico"
+                     Width="42" Height="42"
+                     RenderOptions.BitmapInterpolationMode="HighQuality"
+                     Margin="0,0,14,0"
+                     VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Loc[ui.app.title]}"
+                             FontSize="16"
+                             FontWeight="Bold"
+                             Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                             VerticalAlignment="Center" />
+                  <Border Background="{StaticResource OpenPerfAccentBgBrush}"
+                          BorderBrush="{StaticResource OpenPerfAccentBrush}"
+                          BorderThickness="1"
+                          CornerRadius="4"
+                          Padding="7,1"
+                          VerticalAlignment="Center">
+                    <TextBlock Text="{Binding AppVersionText}"
+                               Classes="MetricValue"
+                               FontSize="11"
+                               Foreground="{StaticResource OpenPerfCyanBrush}" />
+                  </Border>
+                  <Border Background="{StaticResource OpenPerfSuccessBgBrush}"
+                          BorderBrush="{StaticResource OpenPerfSuccessBrush}"
+                          BorderThickness="1"
+                          CornerRadius="4"
+                          Padding="7,1"
+                          VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Loc[ui.settings.about_license_badge]}"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource OpenPerfSuccessBrush}" />
+                  </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding Loc[ui.settings.about_desc]}"
+                           FontSize="12"
+                           Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Source Repository Row -->
+          <Grid ColumnDefinitions="150, *, Auto">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding Loc[ui.settings.about_repo]}"
+                       FontSize="13"
+                       Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                       VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding RepositoryUrl}"
+                       Classes="MetricValue"
+                       FontSize="13"
+                       Foreground="{StaticResource OpenPerfCyanBrush}"
+                       TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Command="{Binding CopyRepositoryUrlCommand}" Padding="10,5">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <lucide:LucideIcon Kind="Copy" Size="13" StrokeWidth="1.8" IsVisible="{Binding !RepoCopiedRecently}" />
+                  <lucide:LucideIcon Kind="Check" Size="13" StrokeWidth="2" IsVisible="{Binding RepoCopiedRecently}" Foreground="{StaticResource OpenPerfSuccessBrush}" />
+                  <TextBlock Text="{Binding Loc[ui.settings.about_repo_copied]}"
+                             IsVisible="{Binding RepoCopiedRecently}"
+                             FontSize="12"
+                             Foreground="{StaticResource OpenPerfSuccessBrush}" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding OpenRepositoryCommand}" Classes="Primary" Padding="12,5">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <lucide:LucideIcon Kind="ExternalLink" Size="13" StrokeWidth="1.8" />
+                  <TextBlock Text="{Binding Loc[ui.settings.about_open_repo]}" FontSize="12" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- Open-Source License Row -->
+          <Grid ColumnDefinitions="150, *, Auto">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding Loc[ui.settings.about_license]}"
+                       FontSize="13"
+                       Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                       VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,12,0">
+              <lucide:LucideIcon Kind="Scale" Size="14" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfSuccessBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Loc[ui.settings.about_license_value]}"
+                         FontSize="13"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                         TextWrapping="Wrap"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+            <Button Grid.Column="2"
+                    Command="{Binding OpenLicenseCommand}"
+                    Padding="12,5"
+                    VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <lucide:LucideIcon Kind="FileText" Size="13" StrokeWidth="1.8" />
+                <TextBlock Text="{Binding Loc[ui.settings.about_view_license]}" FontSize="12" />
+              </StackPanel>
+            </Button>
+          </Grid>
+
+          <!-- Collapsible Third-Party Open-Source Dependency Licenses -->
+          <Border Background="{StaticResource OpenPerfCardElevatedBrush}"
+                  BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                  BorderThickness="1"
+                  CornerRadius="8"
+                  Padding="12,8">
+            <Expander IsExpanded="False" HorizontalAlignment="Stretch">
+              <Expander.Header>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <lucide:LucideIcon Kind="CodeXml" Size="15" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfAccentBrush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Loc[ui.settings.about_third_party]}"
+                             FontSize="13"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                             VerticalAlignment="Center" />
+                </StackPanel>
+              </Expander.Header>
+
+              <StackPanel Margin="0,12,0,4" Spacing="10">
+                <TextBlock Text="{Binding Loc[ui.settings.about_third_party_hint]}"
+                           FontSize="12"
+                           Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                           TextWrapping="Wrap" />
+
+                <ItemsControl ItemsSource="{Binding ThirdPartyDependencies}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ThirdPartyLicenseItem">
+                      <Border BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                              BorderThickness="0,0,0,1"
+                              Padding="0,7">
+                        <Grid ColumnDefinitions="*, Auto, Auto">
+                          <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{Binding Name}"
+                                         FontSize="12"
+                                         FontWeight="SemiBold"
+                                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                              <TextBlock Text="{Binding VersionOrScope}"
+                                         Classes="MetricValue"
+                                         FontSize="11"
+                                         Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                                         VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Role}"
+                                       FontSize="11"
+                                       Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                          </StackPanel>
+
+                          <Border Grid.Column="1"
+                                  Background="{StaticResource OpenPerfCardBrush}"
+                                  BorderBrush="{StaticResource OpenPerfBorderBrush}"
+                                  BorderThickness="1"
+                                  CornerRadius="4"
+                                  Padding="8,2"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,8,0">
+                            <TextBlock Text="{Binding LicenseBadge}"
+                                       Classes="MetricValue"
+                                       FontSize="11"
+                                       Foreground="{StaticResource OpenPerfCyanBrush}" />
+                          </Border>
+
+                          <Button Grid.Column="2"
+                                  Tag="{Binding Url}"
+                                  Click="OnOpenDependencyUrlClick"
+                                  Theme="{DynamicResource BorderlessButton}"
+                                  Padding="6,4"
+                                  VerticalAlignment="Center">
+                            <lucide:LucideIcon Kind="ExternalLink"
+                                               Size="13"
+                                               StrokeWidth="1.8"
+                                               Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Command="{Binding OpenThirdPartyNoticesCommand}"
+                        HorizontalAlignment="Left"
+                        Padding="12,6"
+                        Margin="0,4,0,0">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <lucide:LucideIcon Kind="FileText" Size="13" StrokeWidth="1.8" />
+                    <TextBlock Text="{Binding Loc[ui.settings.about_open_notices]}" FontSize="12" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Expander>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

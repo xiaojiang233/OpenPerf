@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+/build/*
+!/build/verify/
+/build/verify/*
+!/build/verify/CoreCheck/
+!/build/verify/UiLifecycleCheck/
+artifacts/
+.vs/
+*.user
+*.suo
+src/OpenPerf.Installer/payload.zip

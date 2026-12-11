@@ -1,0 +1,18 @@
+name: Checkout AMD ADLX SDK
+description: Set up the pinned AMD SDK for Windows package builds
+runs:
+  using: composite
+  steps:
+    - name: Checkout AMD ADLX
+      uses: actions/checkout@v4
+      with:
+        repository: GPUOpen-LibrariesAndSDKs/ADLX
+        ref: 58f816d5e2d362cdd8ab6962bda0d16d0705d79f
+        path: build/adlx-upstream
+        persist-credentials: false
+
+    - name: Set ADLX SDK path
+      shell: pwsh
+      run: |
+        $sdk = Join-Path $env:GITHUB_WORKSPACE 'build/adlx-upstream/SDK'
+        "ADLX_SDK_ROOT=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8

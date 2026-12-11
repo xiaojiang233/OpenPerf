@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <PlatformRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</PlatformRid>
+    <PlatformRid Condition="'$(PlatformRid)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</PlatformRid>
+    <OutputType Condition="$(PlatformRid.StartsWith('win-'))">WinExe</OutputType>
+    <DefineConstants Condition="$(PlatformRid.StartsWith('win-'))">$(DefineConstants);OPENPERF_WINDOWS</DefineConstants>
+    <ApplicationManifest Condition="$(PlatformRid.StartsWith('win-'))">app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="$(PlatformRid.StartsWith('win-'))">..\OpenPerf.UI\Assets\OpenPerf.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\OpenPerf.Core\Windows\WindowsProtectedPaths.cs" Link="WindowsProtectedPaths.cs" />
+    <Compile Include="..\OpenPerf.Core\Windows\WindowsLogonTask.cs" Link="WindowsLogonTask.cs" />
+    <EmbeddedResource Include="..\OpenPerf.UI\Assets\OpenPerf.ico" LogicalName="OpenPerf.Installer.AppIcon.ico" />
+    <EmbeddedResource Include="$(InstallerPayloadPath)" Link="payload.tar.br" LogicalName="OpenPerf.Installer.Payload.tar.br" Condition="'$(InstallerPayloadPath)' != ''" />
+    <EmbeddedResource Include="$(InstallerUninstallerPath)" Link="Uninstaller.exe.br" LogicalName="OpenPerf.Installer.Uninstaller.exe.br" Condition="'$(InstallerUninstallerPath)' != ''" />
+  </ItemGroup>
+</Project>

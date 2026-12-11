@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);OPENPERF_NVML_WINDOWS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OpenPerf.Core/OpenPerf.Core.csproj" />
+    <Compile Include="../OpenPerf.Platform.Linux/NvmlGpuProvider.cs" Link="NvmlGpuProvider.cs" />
+    <None Include="PawnIO\*.bin" Link="PawnIO\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

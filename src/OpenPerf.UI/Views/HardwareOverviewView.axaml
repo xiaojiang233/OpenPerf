@@ -1,0 +1,528 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+             xmlns:vm="using:OpenPerf.UI.ViewModels"
+             xmlns:models="using:OpenPerf.UI.Models"
+             xmlns:conv="using:OpenPerf.UI.Converters"
+             x:Class="OpenPerf.UI.Views.HardwareOverviewView"
+             x:DataType="vm:HardwareOverviewViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,22,28,32" Spacing="18" MaxWidth="1120">
+      <!-- Page Header + Live Telemetry Beacon -->
+      <Grid ColumnDefinitions="*, Auto">
+        <StackPanel Grid.Column="0" Spacing="4">
+          <TextBlock Text="{Binding Loc[ui.hardware.title]}"
+                     FontSize="22"
+                     FontWeight="Bold"
+                     Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+          <TextBlock Text="{Binding Loc[ui.hardware.subtitle]}"
+                     FontSize="13"
+                     Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+        </StackPanel>
+
+        <Border Grid.Column="1"
+                IsVisible="{Binding HasSystemOverview}"
+                Background="{StaticResource OpenPerfSuccessBgBrush}"
+                BorderBrush="{StaticResource OpenPerfSuccessBrush}"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="11,5"
+                VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Ellipse Classes="LivePulse"
+                     Width="7" Height="7"
+                     Fill="{StaticResource OpenPerfSuccessBrush}"
+                     VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Loc[ui.hardware.live_badge]}"
+                       Classes="MetricValue"
+                       FontSize="11"
+                       Foreground="{StaticResource OpenPerfSuccessBrush}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Dismissible PawnIO Missing / One-Click Install Banner -->
+      <Border IsVisible="{Binding PawnIo.ShowMissingBanner}"
+              Background="{StaticResource OpenPerfWarningBgBrush}"
+              BorderBrush="{StaticResource OpenPerfWarningBrush}"
+              BorderThickness="1"
+              CornerRadius="10"
+              Padding="16,12">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="Auto, *, Auto, Auto">
+            <lucide:LucideIcon Grid.Column="0"
+                               Kind="ShieldCheck"
+                               Size="18"
+                               StrokeWidth="1.8"
+                               Foreground="{StaticResource OpenPerfWarningBrush}"
+                               Margin="0,0,12,0"
+                               VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding Loc[ui.pawnio.banner_text]}"
+                       FontSize="13"
+                       Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="2"
+                    Command="{Binding PawnIo.InstallDriverCommand}"
+                    IsEnabled="{Binding PawnIo.CanInstallDriver}"
+                    Classes="Primary"
+                    Margin="12,0,0,0"
+                    Content="{Binding Loc[ui.pawnio.install_btn]}" />
+            <Button Grid.Column="3"
+                    Command="{Binding PawnIo.DismissBannerCommand}"
+                    IsVisible="{Binding !PawnIo.IsInstalling}"
+                    Theme="{DynamicResource BorderlessButton}"
+                    Margin="6,0,0,0"
+                    Content="{Binding Loc[ui.action.dismiss]}" />
+          </Grid>
+
+          <!-- Download / Setup Progress -->
+          <StackPanel Spacing="6" IsVisible="{Binding PawnIo.IsInstalling}">
+            <TextBlock Text="{Binding PawnIo.InstallStageText}"
+                       FontSize="12"
+                       Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+            <ProgressBar Classes="SmoothMetric"
+                         Minimum="0"
+                         Maximum="100"
+                         Value="{Binding PawnIo.InstallProgressPercent}"
+                         Height="6"
+                         Foreground="{StaticResource OpenPerfWarningBrush}"
+                         Background="{StaticResource OpenPerfCardElevatedBrush}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Post-install feedback notice -->
+      <Border IsVisible="{Binding PawnIo.FeedbackMessage, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+              Background="{Binding PawnIo.IsFeedbackError, Converter={x:Static conv:UiConverters.StatusSeverityBackground}}"
+              BorderBrush="{Binding PawnIo.IsFeedbackError, Converter={x:Static conv:UiConverters.StatusSeverityBorder}}"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="14,10">
+        <TextBlock Text="{Binding PawnIo.FeedbackMessage}"
+                   FontSize="13"
+                   Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                   TextWrapping="Wrap" />
+      </Border>
+
+      <!-- Computer Configuration Checklist (LuDaShi Style) -->
+      <Border Classes="SurfaceCard CardReveal">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*, Auto">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding Loc[ui.hardware.specs_title]}"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                       VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding Loc[ui.hardware.copied]}"
+                         IsVisible="{Binding CopiedRecently}"
+                         FontSize="12"
+                         Foreground="{StaticResource OpenPerfSuccessBrush}"
+                         VerticalAlignment="Center" />
+              <Button Command="{Binding CopySpecsCommand}"
+                      IsEnabled="{Binding HasSpecs}"
+                      Padding="12,6">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <lucide:LucideIcon Kind="Copy" Size="14" StrokeWidth="1.8" />
+                  <TextBlock Text="{Binding Loc[ui.hardware.copy_specs]}" FontSize="12" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Text="{Binding Loc[ui.hardware.detecting]}"
+                     IsVisible="{Binding !HasSpecs}"
+                     FontSize="13"
+                     Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                     Padding="0,4" />
+
+          <ItemsControl ItemsSource="{Binding SpecRows}" IsVisible="{Binding HasSpecs}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:HardwareSpecRow">
+                <Border Padding="0,8"
+                        BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                        BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="130, *">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding Label}"
+                               FontSize="13"
+                               Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                               VerticalAlignment="Top" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Value}"
+                               FontSize="13"
+                               FontWeight="Medium"
+                               Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                               TextWrapping="Wrap" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- System Power & Network Real-Time Strip -->
+      <Border Classes="SurfaceCard CardReveal" IsVisible="{Binding HasSystemOverview}">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto, *, Auto">
+            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Background="{StaticResource OpenPerfWarningBgBrush}" Margin="0,0,10,0">
+              <lucide:LucideIcon Kind="Zap" Size="17" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfWarningBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Loc[ui.hardware.card_power_net]}"
+                         FontSize="15"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+              <TextBlock Text="{Binding SystemPowerModeLabel}"
+                         IsVisible="{Binding HasSystemPower}"
+                         FontSize="11"
+                         Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+            </StackPanel>
+            <Border Grid.Column="2"
+                    IsVisible="{Binding HasSystemPower}"
+                    Background="{StaticResource OpenPerfWarningBgBrush}"
+                    BorderBrush="{StaticResource OpenPerfWarningBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12,5"
+                    VerticalAlignment="Center">
+              <TextBlock Text="{Binding SystemPowerText}"
+                         Classes="MetricValue"
+                         FontSize="20"
+                         Foreground="{StaticResource OpenPerfWarningBrush}" />
+            </Border>
+          </Grid>
+
+          <ItemsControl ItemsSource="{Binding SystemMetrics}" IsVisible="{Binding SystemMetrics.Count}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:TelemetryMetricLine">
+                <Border Classes="MetricTile">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Value}" Classes="MetricValue" FontSize="14" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Text="{Binding Loc[ui.hardware.power_gpu_disabled_hint]}"
+                     IsVisible="{Binding ShowGpuPowerHint}"
+                     FontSize="11"
+                     Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <!-- 4 Clean Real-Time Hardware Status Cards (2x2 Grid) -->
+      <Grid ColumnDefinitions="*, 16, *" RowDefinitions="Auto, 16, Auto">
+        <!-- Card 1: CPU -->
+        <Border Grid.Row="0" Grid.Column="0" Classes="SurfaceCard CardReveal" VerticalAlignment="Stretch">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="Auto, *, Auto">
+              <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Background="{StaticResource OpenPerfAccentBgBrush}" Margin="0,0,10,0">
+                <lucide:LucideIcon Kind="Cpu" Size="17" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfAccentBrush}" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Loc[ui.hardware.card_cpu]}"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                <TextBlock Text="{Binding CpuModelName}"
+                           IsVisible="{Binding CpuModelName, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+                           FontSize="11"
+                           Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                           TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <TextBlock Grid.Column="2"
+                         Text="{Binding CpuUsageText}"
+                         IsVisible="{Binding HasCpuUsage}"
+                         Classes="MetricValue"
+                         FontSize="22"
+                         Foreground="{StaticResource OpenPerfAccentBrush}"
+                         VerticalAlignment="Center" />
+            </Grid>
+
+            <ProgressBar Classes="SmoothMetric"
+                         IsVisible="{Binding HasCpuUsage}"
+                         Minimum="0" Maximum="100"
+                         Value="{Binding CpuUsagePercent}"
+                         Height="6"
+                         Foreground="{StaticResource OpenPerfAccentBrush}"
+                         Background="{StaticResource OpenPerfCardElevatedBrush}" />
+
+            <ItemsControl ItemsSource="{Binding CpuMetrics}" IsVisible="{Binding CpuMetrics.Count}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="3" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:TelemetryMetricLine">
+                  <Border Classes="MetricTile">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Value}" Classes="MetricValue" FontSize="14" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{Binding Loc[ui.hardware.detecting]}"
+                       IsVisible="{Binding !HasCpuCardData}"
+                       FontSize="12"
+                       Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Card 2: GPU -->
+        <Border Grid.Row="0" Grid.Column="2" Classes="SurfaceCard CardReveal" VerticalAlignment="Stretch">
+          <StackPanel Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource OpenPerfCyanBgBrush}">
+                <lucide:LucideIcon Kind="Gpu" Size="17" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfCyanBrush}" />
+              </Border>
+              <TextBlock Text="{Binding Loc[ui.hardware.card_gpu]}"
+                         FontSize="15"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding GpuCards}" IsVisible="{Binding HasGpuData}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:LiveGpuCardItem">
+                  <StackPanel Spacing="8" Margin="0,2,0,10">
+                    <Grid ColumnDefinitions="*, Auto">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                        <Border IsVisible="{Binding IsPrimary}"
+                                Padding="6,1" CornerRadius="4"
+                                Background="{StaticResource OpenPerfAccentBgBrush}"
+                                VerticalAlignment="Center">
+                          <TextBlock Text="{Binding PrimaryBadge}"
+                                     FontSize="10"
+                                     Foreground="{StaticResource OpenPerfAccentBrush}" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Grid.Column="1"
+                                 Text="{Binding LoadPercentText}"
+                                 IsVisible="{Binding HasLoadPercent}"
+                                 Classes="MetricValue"
+                                 FontSize="18"
+                                 Foreground="{StaticResource OpenPerfCyanBrush}"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+
+                    <ProgressBar Classes="SmoothMetric"
+                                 IsVisible="{Binding HasLoadPercent}"
+                                 Minimum="0" Maximum="100"
+                                 Value="{Binding LoadPercent}"
+                                 Height="5"
+                                 Foreground="{StaticResource OpenPerfCyanBrush}"
+                                 Background="{StaticResource OpenPerfCardElevatedBrush}" />
+
+                    <ItemsControl ItemsSource="{Binding Metrics}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:TelemetryMetricLine">
+                          <Border Classes="MetricTile">
+                            <StackPanel Spacing="2">
+                              <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding Value}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{Binding Loc[ui.hardware.detecting]}"
+                       IsVisible="{Binding !HasGpuData}"
+                       FontSize="12"
+                       Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Card 3: Memory -->
+        <Border Grid.Row="2" Grid.Column="0" Classes="SurfaceCard CardReveal" VerticalAlignment="Stretch">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="Auto, *, Auto">
+              <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Background="{StaticResource OpenPerfSuccessBgBrush}" Margin="0,0,10,0">
+                <lucide:LucideIcon Kind="MemoryStick" Size="17" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfSuccessBrush}" />
+              </Border>
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Loc[ui.hardware.card_memory]}"
+                         FontSize="15"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                         VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2"
+                         Text="{Binding RamUsagePercentText}"
+                         IsVisible="{Binding HasMemoryData}"
+                         Classes="MetricValue"
+                         FontSize="22"
+                         Foreground="{StaticResource OpenPerfSuccessBrush}"
+                         VerticalAlignment="Center" />
+            </Grid>
+
+            <StackPanel Spacing="10" IsVisible="{Binding HasMemoryData}">
+              <ProgressBar Classes="SmoothMetric"
+                           Minimum="0" Maximum="100"
+                           Value="{Binding RamUsagePercent}"
+                           Height="6"
+                           Foreground="{StaticResource OpenPerfSuccessBrush}"
+                           Background="{StaticResource OpenPerfCardElevatedBrush}" />
+
+              <Grid ColumnDefinitions="*, *, *">
+                <Border Grid.Column="0" Classes="MetricTile" Margin="0,4,6,4">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Loc[ui.hardware.used_total]}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding RamUsedTotalText}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="MetricTile" Margin="0,4,6,4" IsVisible="{Binding HasRamAvailable}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Loc[ui.hardware.ram_available]}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding RamAvailableText}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfSuccessBrush}" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="MetricTile" Margin="0,4,0,4" IsVisible="{Binding HasGameWorkingSet}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Loc[ui.hardware.game_ram]}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding GameWorkingSetText}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfCyanBrush}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <!-- Virtual / Commit Memory -->
+              <StackPanel Spacing="6" Margin="0,4,0,0" IsVisible="{Binding HasCommitMemory}">
+                <Grid ColumnDefinitions="*, Auto">
+                  <TextBlock Grid.Column="0"
+                             Text="{Binding Loc[ui.hardware.virtual_memory]}"
+                             FontSize="12"
+                             Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                             VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding CommitUsagePercentText}"
+                             Classes="MetricValue"
+                             FontSize="13"
+                             Foreground="{StaticResource OpenPerfCyanBrush}"
+                             VerticalAlignment="Center" />
+                </Grid>
+                <ProgressBar Classes="SmoothMetric"
+                             Minimum="0" Maximum="100"
+                             Value="{Binding CommitUsagePercent}"
+                             Height="5"
+                             Foreground="{StaticResource OpenPerfCyanBrush}"
+                             Background="{StaticResource OpenPerfCardElevatedBrush}" />
+                <TextBlock Text="{Binding CommitUsedTotalText}"
+                           Classes="MetricValue"
+                           FontSize="13"
+                           Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+              </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="{Binding Loc[ui.hardware.detecting]}"
+                       IsVisible="{Binding !HasMemoryData}"
+                       FontSize="12"
+                       Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Card 4: Storage & Cooling -->
+        <Border Grid.Row="2" Grid.Column="2" Classes="SurfaceCard CardReveal" VerticalAlignment="Stretch">
+          <StackPanel Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource OpenPerfVioletBgBrush}">
+                <lucide:LucideIcon Kind="Fan" Size="17" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfVioletBrush}" />
+              </Border>
+              <TextBlock Text="{Binding Loc[ui.hardware.card_storage_fans]}"
+                         FontSize="15"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding StorageFanMetrics}" IsVisible="{Binding StorageFanMetrics.Count}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="2" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:TelemetryMetricLine">
+                  <Border Classes="MetricTile">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Value}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Spacing="6" IsVisible="{Binding FanItems.Count}">
+              <TextBlock Text="{Binding Loc[ui.hardware.mobo_fans]}"
+                         FontSize="11"
+                         Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+              <ItemsControl ItemsSource="{Binding FanItems}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:LiveFanItem">
+                    <Border Background="{StaticResource OpenPerfCardElevatedBrush}"
+                            BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,5"
+                            Margin="0,0,8,6">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Label}" FontSize="12" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                        <TextBlock Text="{Binding RpmText}" Classes="MetricValue" FontSize="12" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <TextBlock Text="{Binding Loc[ui.hardware.detecting]}"
+                       IsVisible="{Binding !HasStorageOrFanData}"
+                       FontSize="12"
+                       Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

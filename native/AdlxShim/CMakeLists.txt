@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.21)
+project(AdlxShim LANGUAGES CXX)
+
+if(NOT WIN32)
+    message(FATAL_ERROR "AdlxShim targets Windows. Use a Windows toolchain.")
+endif()
+
+set(ADLX_SDK_ROOT "" CACHE PATH "Directory containing the ADLX SDK Include and ADLXHelper directories")
+add_library(AdlxShim SHARED adlx_shim.cpp)
+target_compile_features(AdlxShim PRIVATE cxx_std_20)
+target_compile_options(AdlxShim PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+
+if(ADLX_SDK_ROOT)
+    set(helper "${ADLX_SDK_ROOT}/ADLXHelper/Windows/Cpp")
+    if(NOT EXISTS "${helper}/ADLXHelper.cpp")
+        message(FATAL_ERROR "ADLX_SDK_ROOT must point to the upstream SDK directory")
+    endif()
+    target_sources(AdlxShim PRIVATE "${helper}/ADLXHelper.cpp" "${ADLX_SDK_ROOT}/Platform/Windows/WinAPIs.cpp")
+    target_include_directories(AdlxShim PRIVATE "${ADLX_SDK_ROOT}/Include" "${helper}")
+    target_compile_definitions(AdlxShim PRIVATE OPENPERF_USE_ADLX)
+endif()

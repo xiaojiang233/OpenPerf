@@ -1,0 +1,419 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+             xmlns:vm="using:OpenPerf.UI.ViewModels"
+             xmlns:models="using:OpenPerf.UI.Models"
+             xmlns:coreModels="using:OpenPerf.Core.Models"
+             xmlns:conv="using:OpenPerf.UI.Converters"
+             x:Class="OpenPerf.UI.Views.GameMonitoringView"
+             x:DataType="vm:GameMonitoringViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,22,28,36" Spacing="18" MaxWidth="1060">
+      <!-- Page Header -->
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Loc[ui.monitoring.title]}"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+        <TextBlock Text="{Binding Loc[ui.monitoring.subtitle]}"
+                   FontSize="13"
+                   Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+      </StackPanel>
+
+      <!-- Top Two Master Switches -->
+      <Grid ColumnDefinitions="*, 14, *">
+        <Border Grid.Column="0" Classes="SurfaceCard CardReveal" Padding="18,14">
+          <Grid ColumnDefinitions="Auto, *, Auto">
+            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Background="{StaticResource OpenPerfCyanBgBrush}" Margin="0,0,12,0">
+              <lucide:LucideIcon Kind="Gamepad2" Size="17" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfCyanBrush}" />
+            </Border>
+            <TextBlock Grid.Column="1"
+                       Text="{Binding Loc[ui.monitoring.master_osd]}"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0" />
+            <ToggleSwitch Grid.Column="2"
+                          IsChecked="{Binding EnableOverlay, Mode=TwoWay}"
+                          VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Classes="SurfaceCard CardReveal" Padding="18,14">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="Auto, *, Auto">
+              <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Background="{StaticResource OpenPerfSuccessBgBrush}" Margin="0,0,12,0">
+                <lucide:LucideIcon Kind="ChartColumnIncreasing" Size="17" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfSuccessBrush}" />
+              </Border>
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Loc[ui.monitoring.master_auto_report]}"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                         TextWrapping="Wrap"
+                         VerticalAlignment="Center"
+                         Margin="0,0,12,0" />
+              <ToggleSwitch Grid.Column="2"
+                            IsChecked="{Binding AutoRecordOnGameStart, Mode=TwoWay}"
+                            VerticalAlignment="Center" />
+            </Grid>
+            <CheckBox IsChecked="{Binding AutoOpenReportOnExit, Mode=TwoWay}"
+                      IsEnabled="{Binding AutoRecordOnGameStart}"
+                      Content="{Binding Loc[ui.monitoring.auto_open_popup]}"
+                      FontSize="12"
+                      Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                      Margin="44,0,0,0" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- OSD Customization Card -->
+      <Border Classes="SurfaceCard CardReveal">
+        <StackPanel Spacing="18">
+          <Grid ColumnDefinitions="*, Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource OpenPerfAccentBgBrush}">
+                <lucide:LucideIcon Kind="SlidersHorizontal" Size="16" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfAccentBrush}" />
+              </Border>
+              <TextBlock Text="{Binding Loc[ui.monitoring.section_osd_custom]}"
+                         FontSize="15"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Border Grid.Column="1" Classes="SegmentedTrack">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button Command="{Binding ApplyOsdPresetCommand}"
+                        CommandParameter="minimal"
+                        Theme="{DynamicResource BorderlessButton}"
+                        Content="{Binding Loc[ui.monitoring.preset_minimal]}"
+                        Padding="10,4"
+                        CornerRadius="6"
+                        FontSize="12" />
+                <Button Command="{Binding ApplyOsdPresetCommand}"
+                        CommandParameter="default"
+                        Theme="{DynamicResource BorderlessButton}"
+                        Content="{Binding Loc[ui.monitoring.preset_default]}"
+                        Padding="10,4"
+                        CornerRadius="6"
+                        FontSize="12" />
+                <Button Command="{Binding ApplyOsdPresetCommand}"
+                        CommandParameter="all"
+                        Theme="{DynamicResource BorderlessButton}"
+                        Content="{Binding Loc[ui.monitoring.preset_all]}"
+                        Padding="10,4"
+                        CornerRadius="6"
+                        FontSize="12" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- Screen Position (TopCenter + 4 Corners) + Font Size (Small / Medium / Large) -->
+          <Grid ColumnDefinitions="*, 28, *">
+            <StackPanel Grid.Column="0" Spacing="10">
+              <TextBlock Text="{Binding Loc[ui.monitoring.corner_label]}"
+                         FontSize="13"
+                         Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+              <Grid ColumnDefinitions="*, 8, *, 8, *" RowDefinitions="Auto, 8, Auto">
+                <ToggleButton Grid.Row="0" Grid.Column="0"
+                              IsChecked="{Binding IsTopLeft, Mode=OneWay}"
+                              Command="{Binding SelectCornerCommand}"
+                              CommandParameter="{x:Static coreModels:OverlayCorner.TopLeft}"
+                              Content="{Binding Loc[ui.monitoring.corner_tl]}"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Center" />
+                <ToggleButton Grid.Row="0" Grid.Column="2"
+                              IsChecked="{Binding IsTopCenter, Mode=OneWay}"
+                              Command="{Binding SelectCornerCommand}"
+                              CommandParameter="{x:Static coreModels:OverlayCorner.TopCenter}"
+                              Content="{Binding Loc[ui.monitoring.corner_tc]}"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Center" />
+                <ToggleButton Grid.Row="0" Grid.Column="4"
+                              IsChecked="{Binding IsTopRight, Mode=OneWay}"
+                              Command="{Binding SelectCornerCommand}"
+                              CommandParameter="{x:Static coreModels:OverlayCorner.TopRight}"
+                              Content="{Binding Loc[ui.monitoring.corner_tr]}"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Center" />
+                <ToggleButton Grid.Row="2" Grid.Column="0"
+                              IsChecked="{Binding IsBottomLeft, Mode=OneWay}"
+                              Command="{Binding SelectCornerCommand}"
+                              CommandParameter="{x:Static coreModels:OverlayCorner.BottomLeft}"
+                              Content="{Binding Loc[ui.monitoring.corner_bl]}"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Center" />
+                <ToggleButton Grid.Row="2" Grid.Column="4"
+                              IsChecked="{Binding IsBottomRight, Mode=OneWay}"
+                              Command="{Binding SelectCornerCommand}"
+                              CommandParameter="{x:Static coreModels:OverlayCorner.BottomRight}"
+                              Content="{Binding Loc[ui.monitoring.corner_br]}"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Center" />
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Spacing="10">
+              <TextBlock Text="{Binding Loc[ui.monitoring.fontsize_label]}"
+                         FontSize="13"
+                         Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+              <Border Classes="SegmentedTrack">
+                <UniformGrid Columns="3">
+                  <ToggleButton Classes="SegmentTab"
+                                IsChecked="{Binding IsSmallFont, Mode=OneWay}"
+                                Command="{Binding SelectFontSizeCommand}"
+                                CommandParameter="{x:Static coreModels:OverlayFontSize.Small}"
+                                Content="{Binding Loc[ui.monitoring.fontsize_small]}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Margin="0,0,3,0" />
+                  <ToggleButton Classes="SegmentTab"
+                                IsChecked="{Binding IsMediumFont, Mode=OneWay}"
+                                Command="{Binding SelectFontSizeCommand}"
+                                CommandParameter="{x:Static coreModels:OverlayFontSize.Medium}"
+                                Content="{Binding Loc[ui.monitoring.fontsize_medium]}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Margin="2,0,2,0" />
+                  <ToggleButton Classes="SegmentTab"
+                                IsChecked="{Binding IsLargeFont, Mode=OneWay}"
+                                Command="{Binding SelectFontSizeCommand}"
+                                CommandParameter="{x:Static coreModels:OverlayFontSize.Large}"
+                                Content="{Binding Loc[ui.monitoring.fontsize_large]}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Margin="3,0,0,0" />
+                </UniformGrid>
+              </Border>
+            </StackPanel>
+          </Grid>
+
+          <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+            <StackPanel Spacing="3" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Loc[ui.monitoring.osd_pixel_shift]}"
+                         FontSize="13"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+              <TextBlock Text="{Binding Loc[ui.monitoring.osd_pixel_shift_hint]}"
+                         FontSize="12"
+                         TextWrapping="Wrap"
+                         Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+            </StackPanel>
+            <ToggleSwitch x:Name="OsdPixelShiftSwitch"
+                          Grid.Column="1"
+                          IsChecked="{Binding EnableOsdPixelShift, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding Loc[ui.monitoring.osd_pixel_shift]}"
+                          VerticalAlignment="Center" />
+          </Grid>
+
+          <!-- Interactive Live Monitor OSD Preview (Matched to Direct2DOverlayRenderer) -->
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding Loc[ui.monitoring.preview_label]}"
+                       FontSize="12"
+                       Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+            <Border Height="116"
+                    CornerRadius="10"
+                    BorderBrush="{StaticResource OpenPerfBorderBrush}"
+                    BorderThickness="1"
+                    Padding="10,8"
+                    ClipToBounds="True">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Offset="0" Color="#111318" />
+                  <GradientStop Offset="0.5" Color="#171B24" />
+                  <GradientStop Offset="1" Color="#101218" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <Viewbox StretchDirection="DownOnly"
+                       HorizontalAlignment="{Binding PreviewHorizontalAlignment}"
+                       VerticalAlignment="{Binding PreviewVerticalAlignment}">
+                <Border Opacity="{Binding PreviewOverlayOpacity}"
+                        Background="#D60F141F"
+                        BorderBrush="#29FFFFFF"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Height="{Binding PreviewPillHeight}"
+                        Padding="{Binding PreviewPillPadding}">
+                  <Border.Transitions>
+                    <Transitions>
+                      <DoubleTransition Property="Opacity" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                      <DoubleTransition Property="Height" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                    </Transitions>
+                  </Border.Transitions>
+                  <ItemsControl ItemsSource="{Binding PreviewSegments}" VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="models:OsdPreviewSegment">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                          <Border IsVisible="{Binding ShowDivider}"
+                                  Width="1"
+                                  Height="{Binding DividerHeight}"
+                                  Margin="{Binding DividerMargin}"
+                                  Background="#2EFFFFFF"
+                                  VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Text}"
+                                     FontFamily="Segoe UI, Microsoft YaHei UI, Inter, sans-serif"
+                                     FontSize="{Binding FontSize}"
+                                     FontWeight="{Binding FontWeight}"
+                                     Foreground="{Binding ColorHex, Converter={x:Static conv:UiConverters.HexToBrush}}"
+                                     Margin="{Binding TextMargin}"
+                                     VerticalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+              </Viewbox>
+            </Border>
+          </StackPanel>
+
+          <Separator Background="{StaticResource OpenPerfBorderSubtleBrush}" Height="1" />
+
+          <!-- Metrics Checkboxes -->
+          <StackPanel Spacing="10">
+            <TextBlock Text="{Binding Loc[ui.monitoring.metrics_label]}"
+                       FontSize="13"
+                       Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+            <ItemsControl ItemsSource="{Binding OsdSensorOptions}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="3" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:OsdSensorOption">
+                  <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                            Content="{Binding Label}"
+                            Margin="0,4,12,4"
+                            FontSize="13" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Game Blacklist / Whitelist Card -->
+      <Border Classes="SurfaceCard CardReveal">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*, Auto, Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource OpenPerfVioletBgBrush}">
+                <lucide:LucideIcon Kind="ShieldCheck" Size="16" StrokeWidth="1.8" Foreground="{StaticResource OpenPerfVioletBrush}" />
+              </Border>
+              <TextBlock Text="{Binding Loc[ui.monitoring.games_section]}"
+                         FontSize="15"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Button Grid.Column="1"
+                    Command="{Binding RestoreDefaultBlacklistCommand}"
+                    IsVisible="{Binding IsBlacklistMode}"
+                    Content="{Binding Loc[ui.monitoring.restore_defaults]}"
+                    Margin="0,0,10,0"
+                    FontSize="12" />
+
+            <Button Grid.Column="2"
+                    Click="OnAddProgramClick"
+                    Classes="Primary">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <lucide:LucideIcon Kind="Plus" Size="14" StrokeWidth="2" />
+                <TextBlock Text="{Binding Loc[ui.monitoring.add_program]}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+
+          <!-- Mode Switcher (Ignore List vs Only Track Listed) -->
+          <Border Classes="SegmentedTrack" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <ToggleButton Classes="SegmentTab"
+                            IsChecked="{Binding IsBlacklistMode, Mode=OneWay}"
+                            Command="{Binding SelectFilterModeCommand}"
+                            CommandParameter="blacklist"
+                            Padding="12,5"
+                            Content="{Binding Loc[ui.monitoring.mode_blacklist]}" />
+              <ToggleButton Classes="SegmentTab"
+                            IsChecked="{Binding IsWhitelistMode, Mode=OneWay}"
+                            Command="{Binding SelectFilterModeCommand}"
+                            CommandParameter="whitelist"
+                            Padding="12,5"
+                            Content="{Binding Loc[ui.monitoring.mode_whitelist]}" />
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="{Binding FilterModeHintText}"
+                     FontSize="12"
+                     Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                     TextWrapping="Wrap" />
+
+          <TextBlock Text="{Binding Loc[ui.monitoring.empty_rules]}"
+                     IsVisible="{Binding !GameRules.Count}"
+                     FontSize="12"
+                     Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                     Padding="0,6" />
+
+          <ItemsControl ItemsSource="{Binding GameRules}" IsVisible="{Binding GameRules.Count}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:GameRuleItem">
+                <Border Background="{StaticResource OpenPerfCardElevatedBrush}"
+                        BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,9"
+                        Margin="0,0,0,8">
+                  <Border.Transitions>
+                    <Transitions>
+                      <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                      <BrushTransition Property="Background" Duration="0:0:0.15" />
+                    </Transitions>
+                  </Border.Transitions>
+                  <Border.Styles>
+                    <Style Selector="Border:pointerover">
+                      <Setter Property="BorderBrush" Value="{StaticResource OpenPerfBorderHoverBrush}" />
+                      <Setter Property="Background" Value="{StaticResource OpenPerfCardHoverBrush}" />
+                    </Style>
+                  </Border.Styles>
+                  <Grid ColumnDefinitions="180, *, Auto">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding ProgramName}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding ExecutablePath}"
+                               FontSize="12"
+                               Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center"
+                               Margin="12,0" />
+                    <Button Grid.Column="2"
+                            Click="OnDeleteRuleClick"
+                            Theme="{DynamicResource BorderlessButton}"
+                            Padding="8,4">
+                      <lucide:LucideIcon Kind="Trash"
+                                         Size="14"
+                                         StrokeWidth="1.8"
+                                         Foreground="{StaticResource OpenPerfDangerBrush}" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

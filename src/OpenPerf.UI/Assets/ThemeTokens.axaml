@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- OpenPerf Dark Mode Surfaces (aligned with ScottPlot #161618 / #1E1E22) -->
+  <Color x:Key="OpenPerfCanvasColor">#161618</Color>
+  <Color x:Key="OpenPerfSidebarColor">#1A1A1F</Color>
+  <Color x:Key="OpenPerfCardColor">#1E1E22</Color>
+  <Color x:Key="OpenPerfCardElevatedColor">#25252B</Color>
+  <Color x:Key="OpenPerfCardHoverColor">#23232A</Color>
+  <Color x:Key="OpenPerfBorderColor">#2C2C34</Color>
+  <Color x:Key="OpenPerfBorderHoverColor">#3D3D4A</Color>
+  <Color x:Key="OpenPerfBorderSubtleColor">#24242C</Color>
+  <Color x:Key="OpenPerfSegmentedTrackColor">#141417</Color>
+
+  <Color x:Key="OpenPerfTextPrimaryColor">#F0F1F5</Color>
+  <Color x:Key="OpenPerfTextSecondaryColor">#9CA1B0</Color>
+  <Color x:Key="OpenPerfTextMutedColor">#6C7282</Color>
+
+  <Color x:Key="OpenPerfAccentColor">#3B82F6</Color>
+  <Color x:Key="OpenPerfCyanColor">#22D3EE</Color>
+  <Color x:Key="OpenPerfSuccessColor">#10B981</Color>
+  <Color x:Key="OpenPerfWarningColor">#F59E0B</Color>
+  <Color x:Key="OpenPerfDangerColor">#EF4444</Color>
+  <Color x:Key="OpenPerfVioletColor">#A78BFA</Color>
+
+  <SolidColorBrush x:Key="OpenPerfCanvasBrush" Color="{StaticResource OpenPerfCanvasColor}" />
+  <SolidColorBrush x:Key="OpenPerfSidebarBrush" Color="{StaticResource OpenPerfSidebarColor}" />
+  <SolidColorBrush x:Key="OpenPerfCardBrush" Color="{StaticResource OpenPerfCardColor}" />
+  <SolidColorBrush x:Key="OpenPerfCardElevatedBrush" Color="{StaticResource OpenPerfCardElevatedColor}" />
+  <SolidColorBrush x:Key="OpenPerfCardHoverBrush" Color="{StaticResource OpenPerfCardHoverColor}" />
+  <SolidColorBrush x:Key="OpenPerfBorderBrush" Color="{StaticResource OpenPerfBorderColor}" />
+  <SolidColorBrush x:Key="OpenPerfBorderHoverBrush" Color="{StaticResource OpenPerfBorderHoverColor}" />
+  <SolidColorBrush x:Key="OpenPerfBorderSubtleBrush" Color="{StaticResource OpenPerfBorderSubtleColor}" />
+  <SolidColorBrush x:Key="OpenPerfSegmentedTrackBrush" Color="{StaticResource OpenPerfSegmentedTrackColor}" />
+
+  <SolidColorBrush x:Key="OpenPerfTextPrimaryBrush" Color="{StaticResource OpenPerfTextPrimaryColor}" />
+  <SolidColorBrush x:Key="OpenPerfTextSecondaryBrush" Color="{StaticResource OpenPerfTextSecondaryColor}" />
+  <SolidColorBrush x:Key="OpenPerfTextMutedBrush" Color="{StaticResource OpenPerfTextMutedColor}" />
+
+  <SolidColorBrush x:Key="OpenPerfAccentBrush" Color="{StaticResource OpenPerfAccentColor}" />
+  <SolidColorBrush x:Key="OpenPerfCyanBrush" Color="{StaticResource OpenPerfCyanColor}" />
+  <SolidColorBrush x:Key="OpenPerfSuccessBrush" Color="{StaticResource OpenPerfSuccessColor}" />
+  <SolidColorBrush x:Key="OpenPerfWarningBrush" Color="{StaticResource OpenPerfWarningColor}" />
+  <SolidColorBrush x:Key="OpenPerfDangerBrush" Color="{StaticResource OpenPerfDangerColor}" />
+  <SolidColorBrush x:Key="OpenPerfVioletBrush" Color="{StaticResource OpenPerfVioletColor}" />
+
+  <SolidColorBrush x:Key="OpenPerfWarningBgBrush" Color="#1EF59E0B" />
+  <SolidColorBrush x:Key="OpenPerfDangerBgBrush" Color="#1EEF4444" />
+  <SolidColorBrush x:Key="OpenPerfSuccessBgBrush" Color="#1E10B981" />
+  <SolidColorBrush x:Key="OpenPerfAccentBgBrush" Color="#1E3B82F6" />
+  <SolidColorBrush x:Key="OpenPerfCyanBgBrush" Color="#1E22D3EE" />
+  <SolidColorBrush x:Key="OpenPerfVioletBgBrush" Color="#1EA78BFA" />
+  <SolidColorBrush x:Key="OpenPerfNavHoverBgBrush" Color="#14FFFFFF" />
+  <SolidColorBrush x:Key="OpenPerfNavSelectedBgBrush" Color="#243B82F6" />
+  <SolidColorBrush x:Key="OpenPerfNavSelectedBorderBrush" Color="#483B82F6" />
+
+  <LinearGradientBrush x:Key="OpenPerfHeroGlowStripeBrush" StartPoint="0%,50%" EndPoint="100%,50%">
+    <GradientStop Offset="0" Color="#3B82F6" />
+    <GradientStop Offset="0.55" Color="#22D3EE" />
+    <GradientStop Offset="1" Color="#10B981" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="OpenPerfSubtleCardTintBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#222229" />
+    <GradientStop Offset="1" Color="#1D1D22" />
+  </LinearGradientBrush>
+</ResourceDictionary>

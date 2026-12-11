@@ -1,0 +1,692 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+             xmlns:sp="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
+             xmlns:vm="using:OpenPerf.UI.ViewModels"
+             xmlns:models="using:OpenPerf.UI.Models"
+             xmlns:conv="using:OpenPerf.UI.Converters"
+             x:Class="OpenPerf.UI.Views.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+
+  <Grid ColumnDefinitions="Auto, *">
+    <!-- Left Match History Rail -->
+    <Border Grid.Column="0"
+            Width="284"
+            IsVisible="{Binding !IsStandaloneMode}"
+            Background="{StaticResource OpenPerfSidebarBrush}"
+            BorderBrush="{StaticResource OpenPerfBorderBrush}"
+            BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto, Auto, *, Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="16,16,12,8">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding Loc[ui.report.list_title]}"
+                     FontSize="14"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                     VerticalAlignment="Center" />
+          <Button Grid.Column="1"
+                  Command="{Binding RefreshReportsCommand}"
+                  Theme="{DynamicResource BorderlessButton}"
+                  Padding="6"
+                  CornerRadius="6"
+                  ToolTip.Tip="{Binding Loc[ui.action.refresh]}">
+            <Button.Styles>
+              <Style Selector="Button lucide|LucideIcon.RefreshSpin">
+                <Setter Property="RenderTransform" Value="rotate(0deg)" />
+                <Setter Property="Transitions">
+                  <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.28" Easing="CubicEaseOut" />
+                  </Transitions>
+                </Setter>
+              </Style>
+              <Style Selector="Button:pointerover lucide|LucideIcon.RefreshSpin">
+                <Setter Property="RenderTransform" Value="rotate(180deg)" />
+              </Style>
+            </Button.Styles>
+            <lucide:LucideIcon Classes="RefreshSpin"
+                               Kind="RefreshCw"
+                               Size="14"
+                               StrokeWidth="1.8"
+                               Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+          </Button>
+        </Grid>
+
+        <Button Grid.Row="1"
+                Click="OnOpenReportFileClick"
+                Margin="12,0,12,10"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <lucide:LucideIcon Kind="FolderOpen" Size="14" StrokeWidth="1.8" />
+            <TextBlock Text="{Binding Loc[ui.action.open_file]}" FontSize="12" />
+          </StackPanel>
+        </Button>
+
+        <Grid Grid.Row="2">
+          <ListBox ItemsSource="{Binding Reports}"
+                   SelectedItem="{Binding SelectedReportEntry, Mode=TwoWay}"
+                   Background="Transparent"
+                   BorderThickness="0"
+                   Padding="8,0,8,8">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Margin" Value="0,2" />
+                <Setter Property="RenderTransform" Value="translateX(0px)" />
+                <Setter Property="Transitions">
+                  <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
+                  </Transitions>
+                </Setter>
+              </Style>
+              <Style Selector="ListBoxItem:pointerover">
+                <Setter Property="RenderTransform" Value="translateX(2px)" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="models:ReportListEntry">
+                <Border Padding="8,7" CornerRadius="6">
+                  <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" Spacing="3">
+                      <TextBlock Text="{Binding DisplayName}"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                                 TextTrimming="CharacterEllipsis" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding FormattedDate}"
+                                   FontSize="11"
+                                   Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+                        <TextBlock Text="{Binding FormattedDuration}"
+                                   IsVisible="{Binding FormattedDuration, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+                                   FontSize="11"
+                                   Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding AverageFpsText}"
+                                 IsVisible="{Binding AverageFpsText, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+                                 FontSize="11"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource OpenPerfCyanBrush}" />
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Click="OnDeleteHistoryItemClick"
+                            Theme="{DynamicResource BorderlessButton}"
+                            Padding="6"
+                            VerticalAlignment="Center">
+                      <lucide:LucideIcon Kind="Trash"
+                                         Size="13"
+                                         StrokeWidth="1.8"
+                                         Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <TextBlock Text="{Binding Loc[ui.report.empty_list]}"
+                     IsVisible="{Binding !Reports.Count}"
+                     FontSize="12"
+                     Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                     TextWrapping="Wrap"
+                     TextAlignment="Center"
+                     Margin="20,40"
+                     VerticalAlignment="Top" />
+        </Grid>
+
+        <Button Grid.Row="3"
+                Command="{Binding LoadMoreReportsCommand}"
+                Content="{Binding Loc[ui.action.load_more]}"
+                IsVisible="{Binding HasMoreReports}"
+                Margin="12,4,12,12"
+                HorizontalAlignment="Stretch" />
+      </Grid>
+    </Border>
+
+    <!-- Main Report Body -->
+    <Grid Grid.Column="1">
+      <StackPanel IsVisible="{Binding IsEmptyState}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Spacing="12"
+                  MaxWidth="440"
+                  Margin="32">
+        <lucide:LucideIcon Kind="ChartColumnIncreasing"
+                           Size="40"
+                           StrokeWidth="1.5"
+                           Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                           HorizontalAlignment="Center" />
+        <TextBlock Text="{Binding Loc[ui.report.title]}"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                   HorizontalAlignment="Center" />
+        <TextBlock Text="{Binding Loc[ui.report.empty_selection]}"
+                   FontSize="13"
+                   Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center" />
+        <TextBlock Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding ErrorMessage, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+                   FontSize="12"
+                   Foreground="{StaticResource OpenPerfDangerBrush}"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center" />
+      </StackPanel>
+
+      <StackPanel IsVisible="{Binding IsLoading}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Spacing="10">
+        <ProgressBar IsIndeterminate="True" Width="180" Height="4" />
+        <TextBlock Text="{Binding Loc[ui.report.loading]}"
+                   FontSize="13"
+                   Foreground="{StaticResource OpenPerfTextSecondaryBrush}"
+                   HorizontalAlignment="Center" />
+      </StackPanel>
+
+      <!-- Loaded GamePP-Style Report Content -->
+      <ScrollViewer IsVisible="{Binding HasReport}"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,22,28,36" Spacing="16" MaxWidth="1080">
+          <!-- Report Header (Game Name, Hardware Platform, Copy Summary, Duration & Smoothness Grade) -->
+          <Grid ColumnDefinitions="*, Auto">
+            <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,16,0">
+              <TextBlock Text="{Binding GameTitleText}"
+                         FontSize="24"
+                         FontWeight="Bold"
+                         Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding SessionTimeText}"
+                         FontSize="12"
+                         Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+              <TextBlock Text="{Binding PlatformSummaryText}"
+                         IsVisible="{Binding PlatformSummaryText, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+                         FontSize="12"
+                         Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Button Command="{Binding CopyReportSummaryCommand}"
+                      Padding="12,8"
+                      VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <lucide:LucideIcon Kind="Copy" Size="13" StrokeWidth="1.8" IsVisible="{Binding !CopiedRecently}" />
+                  <lucide:LucideIcon Kind="Check" Size="13" StrokeWidth="2" IsVisible="{Binding CopiedRecently}" Foreground="{StaticResource OpenPerfSuccessBrush}" />
+                  <TextBlock Text="{Binding Loc[ui.report.copy_summary]}" IsVisible="{Binding !CopiedRecently}" FontSize="12" />
+                  <TextBlock Text="{Binding Loc[ui.report.copied]}" IsVisible="{Binding CopiedRecently}" FontSize="12" Foreground="{StaticResource OpenPerfSuccessBrush}" />
+                </StackPanel>
+              </Button>
+
+              <Border IsVisible="{Binding DurationText, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+                      Background="{StaticResource OpenPerfCardBrush}"
+                      BorderBrush="{StaticResource OpenPerfBorderBrush}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="14,8"
+                      VerticalAlignment="Center">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Loc[ui.report.duration]}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+                  <TextBlock Text="{Binding DurationText}" Classes="MetricValue" FontSize="16" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                </StackPanel>
+              </Border>
+
+              <!-- GamePP Smoothness Grade Badge -->
+              <Border IsVisible="{Binding HasSmoothnessGrade}"
+                      Classes="KpiCard"
+                      Background="{Binding GradeBgHex, Converter={x:Static conv:UiConverters.HexToBrush}}"
+                      BorderBrush="{Binding GradeAccentHex, Converter={x:Static conv:UiConverters.HexToBrush}}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="14,8"
+                      VerticalAlignment="Center"
+                      ToolTip.Tip="{Binding GradeDescription}">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding GradeCode}"
+                             Classes="MetricValue"
+                             FontSize="24"
+                             FontWeight="Bold"
+                             Foreground="{Binding GradeAccentHex, Converter={x:Static conv:UiConverters.HexToBrush}}"
+                             VerticalAlignment="Center" />
+                  <StackPanel Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Loc[ui.report.grade_title]}" FontSize="10" Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+                    <TextBlock Text="{Binding GradeLabel}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+
+          <!-- Primary Hero Cards -->
+          <WrapPanel Orientation="Horizontal">
+            <Border Classes="KpiCard CardReveal"
+                    MinWidth="190"
+                    Margin="0,0,12,10"
+                    BorderBrush="{StaticResource OpenPerfCyanBrush}"
+                    IsVisible="{Binding HasAvgFps}">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding Loc[ui.report.avg_fps]}" FontSize="12" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                <TextBlock Text="{Binding AvgFpsText}" Classes="MetricValue" FontSize="34" FontWeight="Bold" Foreground="{StaticResource OpenPerfCyanBrush}" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="KpiCard CardReveal"
+                    MinWidth="175"
+                    Margin="0,0,12,10"
+                    IsVisible="{Binding HasOnePercentLow}">
+              <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Loc[ui.report.low_1_percent]}" FontSize="12" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                <TextBlock Text="{Binding OnePercentLowText}" Classes="MetricValue" FontSize="24" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPointOnePercentLow}">
+                  <TextBlock Text="{Binding Loc[ui.report.low_01_percent]}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+                  <TextBlock Text="{Binding PointOnePercentLowText}" Classes="MetricValue" FontSize="11" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="KpiCard"
+                    MinWidth="175"
+                    Margin="0,0,12,10"
+                    IsVisible="{Binding HasFpsRange}">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Loc[ui.report.fps_range]}" FontSize="12" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                <TextBlock Text="{Binding FpsRangeText}" Classes="MetricValue" FontSize="20" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="KpiCard"
+                    MinWidth="185"
+                    Margin="0,0,12,10"
+                    IsVisible="{Binding HasEnergy}">
+              <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Loc[ui.report.energy_kwh]}" FontSize="12" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                <TextBlock Text="{Binding EnergyText}" Classes="MetricValue" FontSize="20" Foreground="{StaticResource OpenPerfWarningBrush}" />
+                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasCost}">
+                  <TextBlock Text="{Binding Loc[ui.report.electricity_cost]}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+                  <TextBlock Text="{Binding CostText}" Classes="MetricValue" FontSize="11" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="KpiCard"
+                    MinWidth="155"
+                    Margin="0,0,0,10"
+                    IsVisible="{Binding HasCo2}">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Loc[ui.report.co2_grams]}" FontSize="12" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                <TextBlock Text="{Binding Co2Text}" Classes="MetricValue" FontSize="20" Foreground="{StaticResource OpenPerfSuccessBrush}" />
+              </StackPanel>
+            </Border>
+          </WrapPanel>
+
+          <!-- Compact Frame Pacing Strip (Total Frames / Median / P95 / P99 / Stutters) -->
+          <ItemsControl ItemsSource="{Binding FrameMetricChips}" IsVisible="{Binding HasFrameMetrics}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:ReportFrameMetricChip">
+                <Border Background="{StaticResource OpenPerfCardBrush}"
+                        BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,7"
+                        Margin="0,0,8,6">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding Label}" FontSize="12" Foreground="{StaticResource OpenPerfTextMutedBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Value}" Classes="MetricValue" FontSize="12" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- FPS Band Distribution Bar + Performance Diagnosis Insights -->
+          <Border Classes="SurfaceCard CardReveal" IsVisible="{Binding HasFpsDistribution}">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*, Auto">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding Loc[ui.popup.fps_distribution]}"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+              </Grid>
+
+              <Border CornerRadius="5"
+                      ClipToBounds="True"
+                      Height="10"
+                      Width="620"
+                      HorizontalAlignment="Left"
+                      Background="{StaticResource OpenPerfCardElevatedBrush}">
+                <ItemsControl ItemsSource="{Binding FpsDistributionSegments}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:FpsBandItem">
+                      <Border Height="10"
+                              Width="{Binding BarWidth}"
+                              Background="{Binding BarColorHex, Converter={x:Static conv:UiConverters.HexToBrush}}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+
+              <ItemsControl ItemsSource="{Binding FpsDistributionSegments}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:FpsBandItem">
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,18,0">
+                      <Border Width="8" Height="8" CornerRadius="4"
+                              VerticalAlignment="Center"
+                              Background="{Binding BarColorHex, Converter={x:Static conv:UiConverters.HexToBrush}}" />
+                      <TextBlock Text="{Binding RangeLabel}" FontSize="12" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                      <TextBlock Text="{Binding PercentText}" Classes="MetricValue" FontSize="12" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- Automated Hardware & Stability Insights -->
+              <ItemsControl ItemsSource="{Binding Insights}" IsVisible="{Binding HasInsights}" Margin="0,4,0,0">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:ReportInsightItem">
+                    <Border Background="{Binding BgHex, Converter={x:Static conv:UiConverters.HexToBrush}}"
+                            BorderBrush="{Binding AccentHex, Converter={x:Static conv:UiConverters.HexToBrush}}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,5"
+                            Margin="0,4,8,0">
+                      <TextBlock Text="{Binding Text}"
+                                 FontSize="12"
+                                 Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <!-- 6-Tab Dark ScottPlot Interactive Chart Card with Live Crosshair Readout -->
+          <Border Classes="SurfaceCard CardReveal">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*, Auto, Auto">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding Loc[ui.report.chart_title]}"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource OpenPerfTextPrimaryBrush}"
+                           VerticalAlignment="Center" />
+
+                <Border Grid.Column="1" Classes="SegmentedTrack" Margin="0,0,10,0">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <ToggleButton Classes="SegmentTab"
+                                  IsChecked="{Binding IsFpsTab, Mode=OneWay}"
+                                  Command="{Binding SelectChartTabCommand}"
+                                  CommandParameter="{x:Static vm:ReportChartTab.Fps}"
+                                  Content="{Binding Loc[ui.report.tab_fps]}"
+                                  Padding="10,5"
+                                  FontSize="12" />
+                    <ToggleButton Classes="SegmentTab"
+                                  IsChecked="{Binding IsFrameTimeTab, Mode=OneWay}"
+                                  Command="{Binding SelectChartTabCommand}"
+                                  CommandParameter="{x:Static vm:ReportChartTab.FrameTime}"
+                                  Content="{Binding Loc[ui.report.tab_frametime]}"
+                                  Padding="10,5"
+                                  FontSize="12" />
+                    <ToggleButton Classes="SegmentTab"
+                                  IsChecked="{Binding IsUtilizationTab, Mode=OneWay}"
+                                  Command="{Binding SelectChartTabCommand}"
+                                  CommandParameter="{x:Static vm:ReportChartTab.Utilization}"
+                                  Content="{Binding Loc[ui.report.tab_utilization]}"
+                                  Padding="10,5"
+                                  FontSize="12" />
+                    <ToggleButton Classes="SegmentTab"
+                                  IsChecked="{Binding IsTemperatureTab, Mode=OneWay}"
+                                  Command="{Binding SelectChartTabCommand}"
+                                  CommandParameter="{x:Static vm:ReportChartTab.Temperature}"
+                                  Content="{Binding Loc[ui.report.tab_temperature]}"
+                                  Padding="10,5"
+                                  FontSize="12" />
+                    <ToggleButton Classes="SegmentTab"
+                                  IsChecked="{Binding IsClockTab, Mode=OneWay}"
+                                  Command="{Binding SelectChartTabCommand}"
+                                  CommandParameter="{x:Static vm:ReportChartTab.Clock}"
+                                  Content="{Binding Loc[ui.report.tab_clock]}"
+                                  Padding="10,5"
+                                  FontSize="12" />
+                    <ToggleButton Classes="SegmentTab"
+                                  IsChecked="{Binding IsPowerTab, Mode=OneWay}"
+                                  Command="{Binding SelectChartTabCommand}"
+                                  CommandParameter="{x:Static vm:ReportChartTab.Power}"
+                                  Content="{Binding Loc[ui.report.tab_power]}"
+                                  Padding="10,5"
+                                  FontSize="12" />
+                  </StackPanel>
+                </Border>
+
+                <Button Grid.Column="2"
+                        Command="{Binding ResetZoomCommand}"
+                        Theme="{DynamicResource BorderlessButton}"
+                        Padding="8,5"
+                        ToolTip.Tip="{Binding Loc[ui.action.reset_zoom]}">
+                  <lucide:LucideIcon Kind="RotateCcw"
+                                     Size="14"
+                                     StrokeWidth="1.8"
+                                     Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+                </Button>
+              </Grid>
+
+              <!-- Live Cursor Crosshair Readout Strip -->
+              <Border Background="{StaticResource OpenPerfCardElevatedBrush}"
+                      CornerRadius="6"
+                      Padding="10,5"
+                      IsVisible="{Binding HasChartData}">
+                <Grid>
+                  <TextBlock Text="{Binding Loc[ui.report.hover_hint]}"
+                             IsVisible="{Binding HoverReadoutText, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                             FontSize="11"
+                             Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+                  <TextBlock Text="{Binding HoverReadoutText}"
+                             IsVisible="{Binding HoverReadoutText, Converter={x:Static conv:UiConverters.StringNotEmpty}}"
+                             Classes="MetricValue"
+                             FontSize="12"
+                             Foreground="{StaticResource OpenPerfCyanBrush}"
+                             TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </Border>
+
+              <!-- Interactive Per-Metric Line Visibility Toggles -->
+              <ItemsControl ItemsSource="{Binding ActiveSeriesToggles}"
+                            IsVisible="{Binding ActiveSeriesToggles.Count}">
+                <ItemsControl.Styles>
+                  <Style Selector="ToggleButton.SeriesPill">
+                    <Setter Property="Background" Value="{StaticResource OpenPerfSidebarBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource OpenPerfBorderSubtleBrush}" />
+                    <Setter Property="BorderThickness" Value="1" />
+                    <Setter Property="Foreground" Value="{StaticResource OpenPerfTextMutedBrush}" />
+                    <Setter Property="Opacity" Value="0.56" />
+                    <Setter Property="RenderTransform" Value="scale(0.96)" />
+                    <Setter Property="Transitions">
+                      <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
+                      </Transitions>
+                    </Setter>
+                  </Style>
+                  <Style Selector="ToggleButton.SeriesPill:pointerover">
+                    <Setter Property="Opacity" Value="0.92" />
+                    <Setter Property="BorderBrush" Value="{StaticResource OpenPerfBorderHoverBrush}" />
+                    <Setter Property="RenderTransform" Value="scale(1.0)" />
+                  </Style>
+                  <Style Selector="ToggleButton.SeriesPill:checked">
+                    <Setter Property="Background" Value="{StaticResource OpenPerfCardElevatedBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource OpenPerfAccentBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource OpenPerfTextPrimaryBrush}" />
+                    <Setter Property="Opacity" Value="1.0" />
+                    <Setter Property="RenderTransform" Value="scale(1.0)" />
+                  </Style>
+                  <Style Selector="ToggleButton.SeriesPill:checked /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{StaticResource OpenPerfCardElevatedBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource OpenPerfTextPrimaryBrush}" />
+                  </Style>
+                </ItemsControl.Styles>
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:ReportChartSeriesToggle">
+                    <ToggleButton Classes="SeriesPill"
+                                  IsChecked="{Binding IsVisible, Mode=TwoWay}"
+                                  Margin="0,0,8,2"
+                                  Padding="10,4"
+                                  CornerRadius="14"
+                                  FontSize="12"
+                                  Cursor="Hand">
+                      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8"
+                                 Fill="{Binding ColorHex, Converter={x:Static conv:UiConverters.HexToBrush}}"
+                                 VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Label}"
+                                   VerticalAlignment="Center" />
+                      </StackPanel>
+                    </ToggleButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <sp:AvaPlot x:Name="ReportPlot"
+                          Height="340"
+                          IsVisible="{Binding HasChartData}" />
+
+              <StackPanel IsVisible="{Binding IsTimelineLoading}"
+                          Height="340"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Spacing="10">
+                <ProgressBar IsIndeterminate="True" Width="180" Height="4" />
+                <TextBlock Text="{Binding Loc[ui.report.loading]}"
+                           FontSize="12"
+                           Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                           HorizontalAlignment="Center" />
+              </StackPanel>
+
+              <TextBlock Text="{Binding Loc[ui.report.no_timeline]}"
+                         FontSize="13"
+                         Foreground="{StaticResource OpenPerfTextMutedBrush}"
+                         HorizontalAlignment="Center"
+                         Margin="0,32">
+                <TextBlock.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="!HasChartData" />
+                    <Binding Path="!IsTimelineLoading" />
+                  </MultiBinding>
+                </TextBlock.IsVisible>
+              </TextBlock>
+            </StackPanel>
+          </Border>
+
+          <!-- Structured GamePP Hardware Summary Cards (CPU / GPU / Memory & Storage / Network & Cooling) -->
+          <ItemsControl ItemsSource="{Binding HardwareGroups}" IsVisible="{Binding HasHardwareGroups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:ReportHardwareGroupCard">
+                <Border Classes="SurfaceCard CardReveal" Margin="0,0,0,12">
+                  <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Border Width="4" Height="16" CornerRadius="2"
+                              Background="{Binding AccentHex, Converter={x:Static conv:UiConverters.HexToBrush}}"
+                              VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Title}"
+                                 FontSize="15"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource OpenPerfTextPrimaryBrush}" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*, 110, 110, 110" Margin="6,2,6,2">
+                      <TextBlock Grid.Column="0" Text="{Binding SensorColLabel}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+                      <TextBlock Grid.Column="1" Text="{Binding MinColLabel}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextAlignment="Right" />
+                      <TextBlock Grid.Column="2" Text="{Binding AvgColLabel}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextAlignment="Right" />
+                      <TextBlock Grid.Column="3" Text="{Binding MaxColLabel}" FontSize="11" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextAlignment="Right" />
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:ReportSensorRow">
+                          <Border Padding="6,7"
+                                  BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                                  BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="*, 110, 110, 110">
+                              <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontSize="13" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="1" Text="{Binding MinText}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" TextAlignment="Right" />
+                              <TextBlock Grid.Column="2" Text="{Binding AvgText}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" TextAlignment="Right" />
+                              <TextBlock Grid.Column="3" Text="{Binding MaxText}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" TextAlignment="Right" />
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Collapsible Raw Complete Sensor Table -->
+          <Expander IsVisible="{Binding HasHardwareTable}" IsExpanded="False" Margin="0,4,0,0">
+            <Expander.Header>
+              <TextBlock Text="{Binding Loc[ui.report.all_sensors_expander]}"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource OpenPerfTextSecondaryBrush}" />
+            </Expander.Header>
+            <Border Classes="SurfaceCard" Margin="0,8,0,0">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*, 110, 110, 110" Margin="6,0,6,2">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[ui.report.sensor_col]}" FontSize="12" Foreground="{StaticResource OpenPerfTextMutedBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Loc[ui.report.minimum]}" FontSize="12" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextAlignment="Right" />
+                  <TextBlock Grid.Column="2" Text="{Binding Loc[ui.report.average]}" FontSize="12" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextAlignment="Right" />
+                  <TextBlock Grid.Column="3" Text="{Binding Loc[ui.report.maximum]}" FontSize="12" Foreground="{StaticResource OpenPerfTextMutedBrush}" TextAlignment="Right" />
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding HardwareSensorRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ReportSensorRow">
+                      <Border Padding="6,7"
+                              BorderBrush="{StaticResource OpenPerfBorderSubtleBrush}"
+                              BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*, 110, 110, 110">
+                          <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontSize="13" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="1" Text="{Binding MinText}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" TextAlignment="Right" />
+                          <TextBlock Grid.Column="2" Text="{Binding AvgText}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfTextPrimaryBrush}" TextAlignment="Right" />
+                          <TextBlock Grid.Column="3" Text="{Binding MaxText}" Classes="MetricValue" FontSize="13" Foreground="{StaticResource OpenPerfTextSecondaryBrush}" TextAlignment="Right" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </Expander>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>

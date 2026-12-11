@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Daemon + UI",
+    "Projects": [
+      {
+        "Path": "src\\OpenPerf.Daemon\\OpenPerf.Daemon.csproj",
+        "Action": "Start",
+        "DebugTarget": "OpenPerf.Daemon"
+      },
+      {
+        "Path": "src\\OpenPerf.UI\\OpenPerf.UI.csproj",
+        "Action": "Start",
+        "DebugTarget": "OpenPerf.UI"
+      }
+    ]
+  }
+]

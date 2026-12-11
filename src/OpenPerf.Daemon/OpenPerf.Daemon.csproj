@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <PlatformRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</PlatformRid>
+    <PlatformRid Condition="'$(PlatformRid)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</PlatformRid>
+    <OutputType Condition="$(PlatformRid.StartsWith('win-'))">WinExe</OutputType>
+    <DefineConstants Condition="$(PlatformRid.StartsWith('win-'))">$(DefineConstants);OPENPERF_WINDOWS</DefineConstants>
+    <DefineConstants Condition="$(PlatformRid.StartsWith('linux-'))">$(DefineConstants);OPENPERF_LINUX</DefineConstants>
+    <DefineConstants Condition="$(PlatformRid.StartsWith('osx-'))">$(DefineConstants);OPENPERF_MACOS</DefineConstants>
+    <AdlxShimPath Condition="'$(AdlxShimPath)' == '' And $(PlatformRid.StartsWith('win-')) And Exists('$(MSBuildThisFileDirectory)..\..\build\adlx-sdk\Release\AdlxShim.dll')">$(MSBuildThisFileDirectory)..\..\build\adlx-sdk\Release\AdlxShim.dll</AdlxShimPath>
+    <AdlxShimPath Condition="'$(AdlxShimPath)' == '' And $(PlatformRid.StartsWith('win-')) And Exists('$(MSBuildThisFileDirectory)..\..\artifacts\win-x64\AdlxShim.dll')">$(MSBuildThisFileDirectory)..\..\artifacts\win-x64\AdlxShim.dll</AdlxShimPath>
+    <ApplicationManifest Condition="$(PlatformRid.StartsWith('win-'))">app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="$(PlatformRid.StartsWith('win-'))">..\OpenPerf.UI\Assets\OpenPerf.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OpenPerf.Core/OpenPerf.Core.csproj" />
+    <ProjectReference Include="../OpenPerf.Platform.Windows/OpenPerf.Platform.Windows.csproj" Condition="$(PlatformRid.StartsWith('win-'))" />
+    <ProjectReference Include="../OpenPerf.Platform.Linux/OpenPerf.Platform.Linux.csproj" Condition="$(PlatformRid.StartsWith('linux-'))" />
+    <ProjectReference Include="../OpenPerf.Platform.MacOS/OpenPerf.Platform.MacOS.csproj" Condition="$(PlatformRid.StartsWith('osx-'))" />
+    <None Include="$(AdlxShimPath)" Link="AdlxShim.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="$(PlatformRid.StartsWith('win-')) And Exists('$(AdlxShimPath)')" />
+    <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD_PARTY_LICENSES.md" Link="THIRD_PARTY_LICENSES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
