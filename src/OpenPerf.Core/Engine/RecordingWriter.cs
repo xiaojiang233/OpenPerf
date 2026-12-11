@@ -12,7 +12,7 @@ public sealed class RecordingWriter
 {
     private readonly RecordingFormats _formats;
     private readonly string _directory;
-    private readonly RingBuffer<Record> _queue = new(16_384);
+    private readonly RingBuffer<Record> _queue;
     private readonly RingBuffer<HardwareRecord>? _sensorQueue;
     private readonly SensorSubscriptionMask _sensorGroups;
     private readonly ReportStore? _reportStore;
@@ -36,6 +36,14 @@ public sealed class RecordingWriter
 
     public RecordingWriter(string outputDirectory, RecordingFormats formats, SensorSubscriptionMask sensors = 0,
         ReportStore? reportStore = null, GameIdentity? game = null, GameHardware? hardware = null)
+        : this(outputDirectory, formats, sensors, reportStore, recordQueueCapacity: 16_384,
+            sensorQueueCapacity: 512, game: game, hardware: hardware)
+    {
+    }
+
+    internal RecordingWriter(string outputDirectory, RecordingFormats formats, SensorSubscriptionMask sensors,
+        ReportStore? reportStore, int recordQueueCapacity, int sensorQueueCapacity,
+        GameIdentity? game = null, GameHardware? hardware = null)
     {
         Id = Guid.NewGuid();
         StartedUtc = DateTimeOffset.UtcNow;
@@ -46,8 +54,9 @@ public sealed class RecordingWriter
         _reportStore = reportStore;
         _game = game;
         _hardware = hardware ?? GameHardware.Unknown;
+        _queue = new RingBuffer<Record>(recordQueueCapacity);
         if (sensors != 0 || reportStore is not null)
-            _sensorQueue = new RingBuffer<HardwareRecord>(512);
+            _sensorQueue = new RingBuffer<HardwareRecord>(sensorQueueCapacity);
         new Thread(WriteRecording) { IsBackground = true, Name = "OpenPerf recording writer", Priority = ThreadPriority.BelowNormal }.Start();
     }
 

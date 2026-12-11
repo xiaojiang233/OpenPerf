@@ -62,24 +62,25 @@ public sealed class RecordingCompatibilityTests
         try
         {
             var reports = new ReportStore(temp.FullName);
-            var writer = new RecordingWriter(temp.FullName, RecordingFormats.Both, SensorSubscriptionMask.Default, reports);
+            // Fit the burst in both queues so this compaction test is independent of writer scheduling.
+            var writer = new RecordingWriter(temp.FullName, RecordingFormats.Both, SensorSubscriptionMask.Default, reports,
+                recordQueueCapacity: 65_536, sensorQueueCapacity: 4_096);
             await writer.Ready.WaitAsync(TimeSpan.FromSeconds(10));
 
             long start = writer.StartTicks;
             long stepFrame = Stopwatch.Frequency / 500;
-            int totalFrames = 60_000;
+            const int totalFrames = 60_000;
+            const int totalTelemetrySamples = 2_500;
             var durations = new float[totalFrames];
             for (int i = 0; i < totalFrames; i++)
             {
                 float ft = i == 12_345 ? 120.0f : 8.0f + (i % 5);
                 durations[i] = ft;
                 writer.Append(new FrameSample(start + i * stepFrame, 100, ft, FrameSource.PresentMon));
-                if (i % 2048 == 2047)
-                    Thread.Sleep(2);
             }
 
             long stepTel = Stopwatch.Frequency / 2;
-            for (int t = 0; t < 2_500; t++)
+            for (int t = 0; t < totalTelemetrySamples; t++)
             {
                 var snap = ExtendedTelemetrySnapshot.CreateUnavailable();
                 snap.TimestampTicks = start + t * stepTel;
@@ -113,8 +114,6 @@ public sealed class RecordingCompatibilityTests
                 var power = new SystemPowerReadingEstimate(220 + (t % 40), 250 + (t % 40), PowerSourceMode.EstimatedWall);
                 writer.Append(snap.ToLegacy());
                 writer.AppendHardware(snap, power);
-                if (t % 128 == 127)
-                    Thread.Sleep(3);
             }
 
             writer.Complete(SessionEnergy.Empty, SystemConsumption.Unavailable);
@@ -134,7 +133,7 @@ public sealed class RecordingCompatibilityTests
             ReportFrameStatistics expectedReport = new GameReportEngine().Build(summary, durations, null, GameHardware.Unknown, false).Frames;
             Assert.Equal(expectedReport with { FpsTimeDistribution = report.Frames.FpsTimeDistribution }, report.Frames);
             Assert.Equal(expectedReport.FpsTimeDistribution, report.Frames.FpsTimeDistribution);
-            Assert.True(report.Sensors["cpu.load_percent"].SampleCount > 2_000);
+            Assert.Equal(totalTelemetrySamples, report.Sensors["cpu.load_percent"].SampleCount);
 
             using var db = new SqliteConnection(new SqliteConnectionStringBuilder
             {
